@@ -174,6 +174,14 @@ export const site = {
 
   founded: 2020,
 
+  /*
+    Google Analytics 4 property "ADAS Globus Pro - GA4", web stream
+    "ADAS Globus Pro website" (set up 3 December 2026 by the SEO team).
+    Public by nature: it appears in every page's HTML. Loaded only on the
+    production hosts; see components/GoogleAnalytics.tsx.
+  */
+  gaMeasurementId: "G-8SVDKQV8DB",
+
   social: {
     /*
       The ADAS Globus Pro company page, per the client's 2 September list —

@@ -26,7 +26,10 @@ export default async function TopBar() {
   const phone = settings.phone ?? site.phone;
 
   return (
-    <div className="hidden h-10 items-center border-b border-white/10 bg-navy-deep text-white md:flex">
+    <div
+      data-ga-place="top_bar"
+      className="hidden h-10 items-center border-b border-white/10 bg-navy-deep text-white md:flex"
+    >
       <div className="container flex items-center justify-between gap-6">
         <div className="flex items-center gap-6">
           <a

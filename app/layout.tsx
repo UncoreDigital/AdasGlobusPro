@@ -1,5 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -113,6 +114,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             script and reports a page view on each App Router navigation. Only
             active on Vercel deployments, so local and CI builds stay silent. */}
         <Analytics />
+        {/* Google Analytics 4 and the five lead actions. Production hosts only. */}
+        <GoogleAnalytics />
       </body>
     </html>
   );

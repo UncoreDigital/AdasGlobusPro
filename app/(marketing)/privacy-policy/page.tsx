@@ -49,6 +49,9 @@ export default function PrivacyPolicyPage() {
       heading: "Cookies and analytics",
       body: [
         "This site sets no advertising or cross-site tracking cookies. Authentication cookies are set only within the administrator area at /admin and are never set for public visitors.",
+        "We use Google Analytics to understand how visitors use the site: how many people visit, which pages they read, roughly which country or city they are in, how they found us (for example a search engine or another website), and whether they used the contact form, the booking link, email, phone or WhatsApp. Google Analytics sets first-party cookies for this. It does not receive your name, email address, phone number or anything you type into the contact form. Google processes this data on our behalf; see how Google uses data from sites that use its services at policies.google.com/technologies/partner-sites.",
+        "Visitors in the European Economic Area, the United Kingdom and Switzerland are not given Google Analytics cookies; for them only cookieless, aggregated measurements are sent. You can also block analytics anywhere by using Google's opt-out browser add-on (tools.google.com/dlpage/gaoptout) or your browser's cookie settings. The site works the same either way.",
+        "We also use Vercel Web Analytics, which counts page views without cookies and without identifying you.",
         "To open on the right country's services, the site checks which country your connection comes from. That check is not stored. If you choose a country yourself, the choice is remembered in your own browser only.",
       ],
     },

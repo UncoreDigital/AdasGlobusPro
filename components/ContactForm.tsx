@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { trackEvent } from "@/components/GoogleAnalytics";
 import { caProvinces, serviceInterests, usStates } from "@/lib/content";
 import { contactSchema } from "@/lib/validation";
 import { cn } from "@/lib/utils";
@@ -77,6 +78,8 @@ export default function ContactForm() {
         throw new Error(body.error ?? "Something went wrong. Please try again.");
       }
 
+      // Only after the server accepted it. No form contents go to Analytics.
+      trackEvent("form_sent", { form_name: "contact" });
       setState("sent");
     } catch (error) {
       setState("error");
