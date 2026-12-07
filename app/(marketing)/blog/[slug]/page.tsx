@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtml from "sanitize-html";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock, User } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/Reveal";
@@ -10,6 +10,38 @@ import CTA from "@/components/sections/CTA";
 import { getPost, getPostSlugs, getRelatedPosts } from "@/lib/posts";
 import { features, site } from "@/lib/site";
 import { formatDate, readingTime } from "@/lib/utils";
+
+/*
+  sanitize-html instead of isomorphic-dompurify: the DOMPurify route pulls in
+  jsdom, which crashed every on-demand render of this page on Vercel (any slug
+  not prerendered at build time returned a 500, even a missing one). sanitize-html
+  is plain JavaScript with no DOM emulation.
+
+  The allow-list matches what the admin editor (TipTap: StarterKit, Link, Image,
+  TextAlign, Underline) can produce. Scripts, event handlers, iframes and
+  javascript: URLs are all dropped.
+*/
+function sanitizePostHtml(html: string) {
+  return sanitizeHtml(html, {
+    allowedTags: [
+      "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6",
+      "strong", "b", "em", "i", "u", "s", "strike", "code", "pre", "blockquote",
+      "ul", "ol", "li", "a", "img", "span", "mark", "sub", "sup",
+    ],
+    allowedAttributes: {
+      a: ["href", "target", "rel", "title"],
+      img: ["src", "alt", "title", "width", "height"],
+      ol: ["start"],
+      "*": ["style"],
+    },
+    allowedStyles: {
+      "*": { "text-align": [/^(left|right|center|justify)$/] },
+    },
+    allowedSchemes: ["http", "https", "mailto", "tel"],
+    allowedSchemesByTag: { img: ["http", "https"] },
+    allowProtocolRelative: false,
+  });
+}
 
 export async function generateStaticParams() {
   if (!features.insights) return [];
@@ -59,10 +91,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
     written directly into the table, must not be able to inject script into a
     visitor's page.
   */
-  const clean = DOMPurify.sanitize(post.content, {
-    USE_PROFILES: { html: true },
-    ADD_ATTR: ["target", "rel"],
-  });
+  const clean = sanitizePostHtml(post.content);
 
   return (
     <>
