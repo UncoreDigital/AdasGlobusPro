@@ -349,11 +349,23 @@
   .prose-adas {
     @apply text-[15.5px] leading-[1.75] text-ink-muted;
   }
+  /*
+    Article headings. The site-wide heading rule (tracking-tight + balanced
+    wrapping) suits short marketing headlines but squeezed long question-style
+    H2s in articles and broke them into odd short lines. Here: near-normal
+    tracking, natural "pretty" wrapping, and a teal rule so each section is
+    easy to find when scanning.
+  */
   .prose-adas h2 {
-    @apply mb-3 mt-10 text-2xl font-bold text-navy-deep;
+    @apply mb-4 mt-12 border-l-4 border-accent pl-4 text-[1.45rem] font-bold leading-snug tracking-[-0.005em] text-navy-deep sm:text-[1.6rem];
+    text-wrap: pretty;
+  }
+  .prose-adas > h2:first-child {
+    @apply mt-0;
   }
   .prose-adas h3 {
-    @apply mb-2.5 mt-8 text-xl font-bold text-navy-deep;
+    @apply mb-3 mt-9 text-[1.2rem] font-bold leading-snug tracking-normal text-navy-deep;
+    text-wrap: pretty;
   }
   .prose-adas p {
     @apply mb-4;
@@ -378,7 +390,7 @@
     @apply font-semibold text-navy-deep;
   }
   .prose-adas img {
-    @apply my-6 rounded-lg;
+    @apply my-8 h-auto w-full rounded-xl;
   }
   .prose-adas blockquote {
     @apply my-6 border-l-[3px] border-accent pl-5 italic text-navy;

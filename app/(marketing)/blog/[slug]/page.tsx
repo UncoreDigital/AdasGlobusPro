@@ -30,7 +30,7 @@ function sanitizePostHtml(html: string) {
     ],
     allowedAttributes: {
       a: ["href", "target", "rel", "title"],
-      img: ["src", "alt", "title", "width", "height"],
+      img: ["src", "alt", "title", "width", "height", "loading"],
       ol: ["start"],
       "*": ["style"],
     },
@@ -118,7 +118,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
               <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold text-accent-light">
                 {post.category}
               </span>
-              <h1 className="mt-5 text-[2rem] font-extrabold leading-[1.15] text-white sm:text-[2.6rem]">
+              <h1 className="mt-5 text-[2rem] font-extrabold leading-[1.2] tracking-[-0.01em] text-white [text-wrap:pretty] sm:text-[2.5rem]">
                 {post.title}
               </h1>
               {post.excerpt && (
