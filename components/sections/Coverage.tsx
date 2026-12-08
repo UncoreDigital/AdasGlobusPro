@@ -5,32 +5,24 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import CountUp from "@/components/CountUp";
 import Reveal, { RevealGroup, RevealItem } from "@/components/Reveal";
-import { coverage } from "@/lib/content";
-import { timeZones } from "@/lib/site";
+import { getCoverageContent } from "@/lib/content";
 import { EASE } from "@/lib/motion";
+import type { RegionCode } from "@/lib/regions";
+import { timeZonesForRegion } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
-/**
- * "Your Workday Ends. Your Progress Does Not." The overnight delivery cycle,
- * in the client's words since 21 October (see `coverage` in lib/content.ts).
- *
- * Replaces the global site's six-country presence band, which here is noise:
- * a partner in Ohio or Ontario does not care that there is a Dubai office.
- * What they are working out is whether the time difference is a problem or the
- * product, so the section answers that directly and shows the North American
- * zones running live underneath, Atlantic through Pacific since Canada was
- * added on 17 October.
- *
- * The live clocks are the point. A list of time zones claims coverage; running
- * clocks demonstrate it, and they are the one part of the page that is
- * different every time the visitor loads it.
- */
 export default function Coverage({
   clients,
   transactions,
+  region,
 }: {
   clients: { value: number; suffix: string } | null;
   transactions: { value: number; suffix: string } | null;
+  region?: RegionCode | null;
 }) {
+  const content = getCoverageContent(region);
+  const zones = timeZonesForRegion(region);
+
   return (
     <section className="section relative overflow-hidden bg-navy-deep">
       <div className="absolute inset-0 bg-grid opacity-[0.35]" aria-hidden="true" />
@@ -43,13 +35,13 @@ export default function Coverage({
       <div className="container relative">
         <div className="mx-auto max-w-3xl text-center">
           <Reveal>
-            <span className="eyebrow eyebrow-on-dark mb-4">{coverage.eyebrow}</span>
+            <span className="eyebrow eyebrow-on-dark mb-4">{content.eyebrow}</span>
             <h2 className="text-[1.75rem] font-extrabold leading-[1.15] text-white sm:text-4xl lg:text-[2.6rem]">
-              {coverage.heading}{" "}
-              <span className="text-gradient-accent-on-dark">{coverage.accent}</span>
+              {content.heading}{" "}
+              <span className="text-gradient-accent-on-dark">{content.accent}</span>
             </h2>
             <p className="mt-5 text-[15.5px] leading-[1.75] text-white/70">
-              {coverage.subheading}
+              {content.subheading}
             </p>
           </Reveal>
         </div>
@@ -66,7 +58,7 @@ export default function Coverage({
           />
 
           <RevealGroup className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {coverage.cycle.map((stage, i) => (
+            {content.cycle.map((stage, i) => (
               <RevealItem key={stage.label} className="relative text-center lg:px-3">
                 <span className="relative z-10 mx-auto flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center rounded-full border-4 border-navy-deep bg-white/[0.08] backdrop-blur">
                   <span className="font-display text-[13px] font-extrabold leading-none text-white">
@@ -77,8 +69,7 @@ export default function Coverage({
                   </span>
                 </span>
 
-                {/* Direction cue between stages, pointer devices only. */}
-                {i < coverage.cycle.length - 1 && (
+                {i < content.cycle.length - 1 && (
                   <ArrowRight
                     className="absolute -right-2 top-8 hidden h-4 w-4 text-accent/50 lg:block"
                     aria-hidden="true"
@@ -95,18 +86,23 @@ export default function Coverage({
 
           <Reveal className="mt-12 text-center">
             <p className="font-display text-[1.15rem] font-bold text-white sm:text-xl">
-              {coverage.tagline}
+              {content.tagline}
             </p>
           </Reveal>
         </div>
 
-        {/* Live clocks, U.S. and Canada */}
+        {/* Live clocks */}
         <Reveal className="mt-16">
           <p className="text-center text-[13px] font-semibold text-white/50">
-            {coverage.kicker}
+            {content.kicker}
           </p>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {timeZones.map((zone) => (
+          <div
+            className={cn(
+              "mt-6 grid gap-4 sm:grid-cols-2",
+              zones.length === 4 ? "lg:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-5"
+            )}
+          >
+            {zones.map((zone) => (
               <div
                 key={zone.abbr}
                 className="rounded-xl border border-white/10 bg-white/[0.04] p-5 text-center transition-colors duration-300 hover:border-accent/30 hover:bg-white/[0.07]"
@@ -151,13 +147,6 @@ export default function Coverage({
   );
 }
 
-/**
- * A single time-zone clock.
- *
- * Renders a blank "--:--" until mounted rather than the server's time: the server
- * clock and the visitor's differ by whatever the request took, and hydrating a
- * mismatched time is both a React warning and a visibly wrong number.
- */
 function Clock({ timezone, label }: { timezone: string; label: string }) {
   const [time, setTime] = useState<string | null>(null);
 

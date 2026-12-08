@@ -10,7 +10,13 @@ import { RegionDropdown, RegionTabs, useRegion } from "@/components/RegionSwitch
 import Logo from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
 import { EASE } from "@/lib/motion";
-import { getRegion, regions, type RegionCode } from "@/lib/regions";
+import {
+  getRegion,
+  localizePath,
+  regions,
+  stripRegionFromPath,
+  type RegionCode,
+} from "@/lib/regions";
 import { features, navItems, site, type NavItem } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -22,17 +28,22 @@ import { cn } from "@/lib/utils";
  * feels broken to mouse users on a site this navigation-heavy. Both paths drive
  * the same `open` state so they cannot disagree.
  *
- * The country switch (lib/regions.ts) lives here too, and its state is owned
- * here, because the services dropdown is the thing it changes.
+ * Reads active region from `RegionProvider` so the switcher routes cleanly
+ * between `/us/...` and `/ca/...` and every navigation link stays inside the
+ * chosen country's URL prefix.
  */
 export default function Header() {
   const pathname = usePathname();
+  const basePath = stripRegionFromPath(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { region, setRegion, discovered, markDiscovered, detected } = useRegion();
+  const { region, routeRegion, setRegion, discovered, markDiscovered, detected } = useRegion();
   const switcher = features.regionSwitcher;
+
+  /* Keep links inside `/us/...` or `/ca/...` whenever a country route is active. */
+  const hrefFor = (href: string) => localizePath(href, routeRegion);
 
   /* With the switch off, the services menu stays on the U.S. list. */
   const linksFor = (item: NavItem) =>
@@ -82,7 +93,7 @@ export default function Header() {
   };
 
   const isActive = (item: NavItem) =>
-    pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+    basePath === item.href || (item.href !== "/" && basePath.startsWith(item.href));
 
   return (
     <>
@@ -95,7 +106,7 @@ export default function Header() {
         )}
       >
         <div className="container flex h-20 items-center justify-between gap-6 md:h-24">
-          <Link href="/" className="shrink-0" aria-label={`${site.name} home`}>
+          <Link href={hrefFor("/")} className="shrink-0" aria-label={`${site.name} home`}>
             <Logo size="md" priority />
           </Link>
 
@@ -109,7 +120,7 @@ export default function Header() {
                 return (
                   <Link
                     key={item.name}
-                    href={item.href}
+                    href={hrefFor(item.href)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "relative whitespace-nowrap rounded-md px-2.5 py-2 text-[13.5px] font-semibold transition-colors xl:px-3 xl:text-[14px]",
@@ -165,15 +176,18 @@ export default function Header() {
                         onMouseLeave={scheduleClose}
                         className="absolute left-1/2 top-full z-50 w-[26rem] -translate-x-1/2 pt-3"
                       >
-                        <div className="overflow-hidden rounded-xl border border-border bg-white p-2 shadow-lift">
-                          <span className="absolute -top-1 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-border bg-white" />
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-1/2 top-[7px] z-10 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-border bg-white"
+                        />
+                        <div className="relative overflow-hidden rounded-xl border border-border bg-white p-2 shadow-lift">
                           {item.regional && switcher && (
                             <RegionStrip region={region} onChange={setRegion} />
                           )}
                           {links.map((sub) => (
                             <Link
                               key={sub.href}
-                              href={sub.href}
+                              href={hrefFor(sub.href)}
                               className="group relative block rounded-lg px-3.5 py-2.5 transition-colors hover:bg-slate-50"
                             >
                               <span className="flex items-center justify-between gap-3">
@@ -190,7 +204,7 @@ export default function Header() {
                             </Link>
                           ))}
                           <Link
-                            href={item.href}
+                            href={hrefFor(item.href)}
                             className="mt-1 block rounded-lg bg-slate-50 px-3.5 py-2.5 text-[13px] font-semibold text-brand transition-colors hover:bg-brand/5"
                           >
                             View all {item.name.toLowerCase()} →
@@ -241,7 +255,7 @@ export default function Header() {
               />
             )}
 
-            <Button href="/contact" size="md" className="hidden sm:inline-flex">
+            <Button href={hrefFor("/contact")} size="md" className="hidden sm:inline-flex">
               Talk to Us
             </Button>
             <button
@@ -259,7 +273,8 @@ export default function Header() {
       <MobileDrawer
         open={drawer}
         onClose={() => setDrawer(false)}
-        pathname={pathname}
+        basePath={basePath}
+        hrefFor={hrefFor}
         region={region}
         onRegionChange={setRegion}
         linksFor={linksFor}
@@ -309,14 +324,16 @@ function RegionStrip({
 function MobileDrawer({
   open,
   onClose,
-  pathname,
+  basePath,
+  hrefFor,
   region,
   onRegionChange,
   linksFor,
 }: {
   open: boolean;
   onClose: () => void;
-  pathname: string;
+  basePath: string;
+  hrefFor: (href: string) => string;
   region: RegionCode;
   onRegionChange: (code: RegionCode) => void;
   linksFor: (item: NavItem) => NavItem["dropdown"];
@@ -364,13 +381,14 @@ function MobileDrawer({
 
             <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Mobile">
               {navItems.map((item) => {
-                const active = pathname.startsWith(item.href);
+                const active =
+                  basePath === item.href || (item.href !== "/" && basePath.startsWith(item.href));
                 const links = linksFor(item);
                 if (!links) {
                   return (
                     <Link
                       key={item.name}
-                      href={item.href}
+                      href={hrefFor(item.href)}
                       className={cn(
                         "block rounded-lg px-3.5 py-3 text-[15px] font-semibold transition-colors",
                         active ? "bg-brand/5 text-brand" : "text-navy-deep hover:bg-slate-50"
@@ -408,9 +426,9 @@ function MobileDrawer({
                           transition={{ duration: 0.24, ease: EASE }}
                           className="overflow-hidden"
                         >
-                          <div className="space-y-0.5 border-l-2 border-accent/40 pb-2 pl-3 ml-4">
+                          <div className="ml-4 space-y-0.5 border-l-2 border-accent/40 pb-2 pl-3">
                             <Link
-                              href={item.href}
+                              href={hrefFor(item.href)}
                               className="block rounded-md px-3 py-2 text-[13.5px] font-semibold text-brand"
                             >
                               All {item.name.toLowerCase()}
@@ -418,7 +436,7 @@ function MobileDrawer({
                             {links.map((sub) => (
                               <Link
                                 key={sub.href}
-                                href={sub.href}
+                                href={hrefFor(sub.href)}
                                 className="block rounded-md px-3 py-2 text-[13.5px] text-ink-muted transition-colors hover:bg-slate-50 hover:text-navy-deep"
                               >
                                 {sub.name}
@@ -434,7 +452,7 @@ function MobileDrawer({
             </nav>
 
             <div className="shrink-0 space-y-3 border-t border-border p-5">
-              <Button href="/contact" size="lg" className="w-full">
+              <Button href={hrefFor("/contact")} size="lg" className="w-full">
                 Talk to Us
               </Button>
               <a

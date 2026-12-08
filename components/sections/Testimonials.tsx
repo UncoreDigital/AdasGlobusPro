@@ -7,6 +7,7 @@ import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
 import { testimonials, testimonialsNote } from "@/lib/content";
 import { EASE } from "@/lib/motion";
+import { localizePath, type RegionCode } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
 /**
@@ -31,7 +32,7 @@ import { cn } from "@/lib/utils";
  * resumes and slides away from what the reader just chose is worse than one
  * that never moved.
  */
-export default function Testimonials() {
+export default function Testimonials({ region }: { region?: RegionCode | null }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [engaged, setEngaged] = useState(false);
@@ -203,7 +204,7 @@ export default function Testimonials() {
                 {testimonialsNote.offer}
               </p>
               <Link
-                href={testimonialsNote.cta.href}
+                href={localizePath(testimonialsNote.cta.href, region)}
                 className="mt-4 inline-flex items-center gap-2 text-[13.5px] font-bold text-brand transition-colors hover:text-accent-dark"
               >
                 {testimonialsNote.cta.label}

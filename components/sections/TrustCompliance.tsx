@@ -4,22 +4,10 @@ import Reveal, { RevealGroup, RevealItem } from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 import { certifications, trustStrip } from "@/lib/content";
 import { getIcon } from "@/lib/icons";
+import { localizePath, type RegionCode } from "@/lib/regions";
 import { features } from "@/lib/site";
 
-/**
- * Trust & compliance — the band the client asked to make "highly visible on the
- * homepage".
- *
- * Two tiers, because a prospect reads them differently. The certificates are an
- * outside party's word and get the weight; the controls are ours and sit
- * underneath as the detail. Running them as one flat row of seven made the
- * audited claims look like the same kind of statement as "USB ports disabled",
- * which undersells the two that a due-diligence checklist actually asks about.
- *
- * Certificate numbers render only when set — see the note on `certifications`
- * in lib/content.ts. Nothing here invents a specific a prospect could check.
- */
-export default function TrustCompliance() {
+export default function TrustCompliance({ region }: { region?: RegionCode | null }) {
   const published = features.certifications
     ? certifications.filter((c) => c.published)
     : [];
@@ -107,7 +95,7 @@ export default function TrustCompliance() {
 
         <Reveal className="mt-8 text-center">
           <Link
-            href={trustStrip.cta.href}
+            href={localizePath(trustStrip.cta.href, region)}
             className="inline-flex items-center gap-2 text-[14px] font-bold text-brand transition-colors hover:text-accent-dark"
           >
             {trustStrip.cta.label}

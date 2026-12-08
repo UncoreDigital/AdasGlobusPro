@@ -29,10 +29,16 @@ import { cn } from "@/lib/utils";
  * Status changes are optimistic and roll back on failure — the admin is
  * triaging a list, and a spinner per row would make that unusable.
  */
-export default function LeadsTable({ initialLeads }: { initialLeads: Lead[] }) {
+export default function LeadsTable({
+  initialLeads,
+  initialFilter = "all",
+}: {
+  initialLeads: Lead[];
+  initialFilter?: LeadStatus | "all";
+}) {
   const [leads, setLeads] = useState(initialLeads);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<LeadStatus | "all">("all");
+  const [filter, setFilter] = useState<LeadStatus | "all">(initialFilter);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 

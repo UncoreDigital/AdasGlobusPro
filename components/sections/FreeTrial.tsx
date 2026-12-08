@@ -3,6 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 import { freeTrial } from "@/lib/content";
+import { localizePath, type RegionCode } from "@/lib/regions";
 
 /**
  * The 3-day free trial.
@@ -16,7 +17,7 @@ import { freeTrial } from "@/lib/content";
  * the part a partner cares about. A trial that produces a sample file proves
  * nothing about how the firm handles their clients' actual books.
  */
-export default function FreeTrial() {
+export default function FreeTrial({ region }: { region?: RegionCode | null }) {
   return (
     <section className="section-tight bg-white">
       <div className="container">
@@ -64,7 +65,7 @@ export default function FreeTrial() {
                 <p className="mt-5 font-display text-3xl font-extrabold leading-tight text-gradient-accent">
                   {freeTrial.subheading}
                 </p>
-                <Button href={freeTrial.cta.href} size="lg" className="mt-6 w-full">
+                <Button href={localizePath(freeTrial.cta.href, region)} size="lg" className="mt-6 w-full">
                   {freeTrial.cta.label}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>

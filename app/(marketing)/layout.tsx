@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { RegionProvider } from "@/components/RegionSwitcher";
 import SmoothScroll from "@/components/SmoothScroll";
 import TopBar from "@/components/TopBar";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -15,7 +16,7 @@ export const revalidate = 300;
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <RegionProvider>
       <SmoothScroll />
       <a
         href="#main"
@@ -28,6 +29,6 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <main id="main">{children}</main>
       <Footer />
       <WhatsAppButton />
-    </>
+    </RegionProvider>
   );
 }

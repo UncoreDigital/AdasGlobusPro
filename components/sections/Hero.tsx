@@ -3,41 +3,36 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
+import Flag from "@/components/Flag";
+import { useRegion } from "@/components/RegionSwitcher";
 import { Button } from "@/components/ui/Button";
-import { hero } from "@/lib/content";
+import { getHeroContent } from "@/lib/content";
 import { EASE, fadeUp, stagger } from "@/lib/motion";
+import { localizePath, regions, type RegionCode } from "@/lib/regions";
+import { cn } from "@/lib/utils";
 
 /**
  * Homepage hero.
  *
- * The background is layered: a photograph at the base, then the ribbon gradient
- * from the mark, then the geometric treatments that replaced the old globe's
- * orbit rings — angled plates cut to the A's slope, and a chevron field drifting
- * along the same diagonal.
- *
- * The photograph is protected by a left-to-right ramp rather than a flat wash.
- * A flat wash has to be set for the worst case — the brightest part of the
- * frame — and then applies that everywhere, which is what buried the image at
- * 45% opacity under an additional 55% navy. The ramp instead holds contrast
- * only where the type is: ~0.90 navy behind the headline on the left, opening
- * to ~0.30 on the right where the skyline can be seen.
- *
- * That works because of how this specific frame is composed. It is cropped
- * `object-right`, and the supplied image puts its subject and light on the
- * right with the near-empty dark office on the left — exactly where the
- * headline runs.
- *
- * Motion here does not wait for the viewport. Everything above the fold is
- * already visible on load, so a scroll-triggered variant would either fire
- * instantly (pointless) or never (broken).
+ * Adapts headline, subhead, proof-card bullets, and CTAs for `/us`, `/ca`, or
+ * the unprefixed North American entry, and provides an inline practice selector
+ * right in the proof card so visitors can route between U.S. and Canada from
+ * the main page as well as the header.
  */
 export default function Hero({
   clients,
   accuracy,
+  region = null,
 }: {
   clients: string;
   accuracy: string;
+  region?: RegionCode | null;
 }) {
+  const { routeRegion, setRegion } = useRegion();
+  const activeRegion = region ?? routeRegion;
+  const content = getHeroContent(activeRegion);
+  const contactHref = localizePath("/contact", activeRegion);
+
   return (
     <section className="relative isolate overflow-hidden bg-navy-deep">
       {/* Photograph, base layer. Decorative — the H1 already says what it shows. */}
@@ -68,13 +63,7 @@ export default function Hero({
       />
       <div className="absolute inset-0 -z-10 bg-grid opacity-[0.22]" aria-hidden="true" />
 
-      {/*
-        Chevron plates. The 2026 monogram is flat and angular — a straight-sided
-        A, a circular G, a squared P — with no rotational element anywhere in it,
-        so the orbit rings the old globe justified had nothing left to reference.
-        These are squares turned to the A's own slope, nested and breathing
-        slowly, which puts the background in the same family as the mark.
-      */}
+      {/* Chevron plates */}
       <div
         className="pointer-events-none absolute -right-[14%] top-1/2 -z-10 hidden -translate-y-1/2 lg:block"
         aria-hidden="true"
@@ -110,37 +99,37 @@ export default function Hero({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-mint opacity-75" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-mint" />
               </span>
-              {hero.subhead}
+              {content.subhead}
             </motion.span>
 
             <motion.h1
               variants={fadeUp}
               className="mt-6 text-[2.1rem] font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-[3.4rem]"
             >
-              {hero.headline}
+              {content.headline}
               <br className="hidden sm:block" />{" "}
-              <span className="text-gradient-accent-on-dark">{hero.headlineAccent}</span>
+              <span className="text-gradient-accent-on-dark">{content.headlineAccent}</span>
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
               className="mt-6 max-w-xl text-[16px] leading-[1.75] text-white/70"
             >
-              {hero.lead}
+              {content.lead}
             </motion.p>
 
             <motion.div variants={fadeUp} className="mt-9 flex flex-wrap items-center gap-3">
-              <Button href={hero.primaryCta.href} size="lg">
-                {hero.primaryCta.label}
+              <Button href={contactHref} size="lg">
+                {content.primaryCta.label}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <Button href={hero.secondaryCta.href} size="lg" variant="onDark">
-                {hero.secondaryCta.label}
+              <Button href={contactHref} size="lg" variant="onDark">
+                {content.secondaryCta.label}
               </Button>
             </motion.div>
 
             <motion.ul variants={fadeUp} className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
-              {hero.chips.map((chip) => (
+              {content.chips.map((chip) => (
                 <li key={chip} className="flex items-center gap-2 text-[13px] text-white/65">
                   <Check className="h-3.5 w-3.5 shrink-0 text-accent-light" aria-hidden="true" />
                   {chip}
@@ -149,7 +138,7 @@ export default function Hero({
             </motion.ul>
           </motion.div>
 
-          {/* Proof cluster. Two live figures plus the delivery commitments. */}
+          {/* Proof cluster. Market switch + live figures + delivery commitments. */}
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -157,17 +146,45 @@ export default function Hero({
             className="relative lg:pl-6"
           >
             <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 backdrop-blur-md sm:p-8">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">
+                  Practice focus
+                </span>
+                <div
+                  role="group"
+                  aria-label="Choose country practice"
+                  className="inline-flex rounded-full border border-white/15 bg-navy-deep/60 p-1"
+                >
+                  {regions.map((item) => {
+                    const active = activeRegion === item.code;
+                    return (
+                      <button
+                        key={item.code}
+                        type="button"
+                        onClick={() => setRegion(item.code)}
+                        aria-pressed={active}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold transition-all",
+                          active
+                            ? "bg-white text-navy-deep shadow-soft"
+                            : "text-white/75 hover:text-white"
+                        )}
+                      >
+                        <Flag code={item.iso} className="h-3 shadow-none" />
+                        {item.short}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-6">
                 <Figure value={clients} label="CPA, accounting and tax firms served" />
                 <Figure value={accuracy} label="Accuracy & on-time reporting commitment" />
               </div>
 
               <div className="mt-7 space-y-3 border-t border-white/10 pt-7">
-                {[
-                  "Part-time, full-time or seasonal",
-                  "Working inside your own software",
-                  "Secure remote desktop environment",
-                ].map((line) => (
+                {content.proofBullets.map((line) => (
                   <p key={line} className="flex items-start gap-2.5 text-[13.5px] text-white/70">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-mint" aria-hidden="true" />
                     {line}
@@ -176,8 +193,7 @@ export default function Hero({
               </div>
             </div>
 
-            {/* Trial tab, tucked flush under the card. -mt-3 left it straddling
-                the card border; -mt-px lets the two edges meet. */}
+            {/* Trial tab, tucked flush under the card. */}
             <div className="mx-auto -mt-px w-fit rounded-b-xl border border-t-0 border-accent/40 bg-navy-deep px-5 py-2.5">
               <p className="text-[12.5px] font-semibold text-accent-light">
                 3-day free trial. No card, no commitment.

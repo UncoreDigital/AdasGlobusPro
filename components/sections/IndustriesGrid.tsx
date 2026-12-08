@@ -4,7 +4,8 @@ import { ArrowUpRight } from "lucide-react";
 import { RevealGroup, RevealItem } from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 import { getIcon } from "@/lib/icons";
-import { industries, industriesIntro } from "@/lib/industries-data";
+import { getIndustries, industriesIntro } from "@/lib/industries-data";
+import { localizePath, type RegionCode } from "@/lib/regions";
 
 /**
  * The five verticals.
@@ -22,7 +23,14 @@ import { industries, industriesIntro } from "@/lib/industries-data";
  * dark rectangles whatever the overlay does. The HD set is two to four times
  * brighter and is already shipped for the detail-page banners.
  */
-export default function IndustriesGrid({ compact = false }: { compact?: boolean }) {
+export default function IndustriesGrid({
+  compact = false,
+  region,
+}: {
+  compact?: boolean;
+  region?: RegionCode | null;
+}) {
+  const list = getIndustries(region);
   return (
     <section className="section bg-white">
       <div className="container">
@@ -41,7 +49,7 @@ export default function IndustriesGrid({ compact = false }: { compact?: boolean 
           A plain grid-cols-3 cannot express that half-column offset.
         */}
         <RevealGroup className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
-          {industries.map((industry, i) => {
+          {list.map((industry, i) => {
             const Icon = getIcon(industry.icon);
             return (
               <RevealItem
@@ -49,7 +57,7 @@ export default function IndustriesGrid({ compact = false }: { compact?: boolean 
                 className={i === 3 ? "lg:col-span-2 lg:col-start-2" : "lg:col-span-2"}
               >
                 <Link
-                  href={`/industries/${industry.slug}`}
+                  href={localizePath(`/industries/${industry.slug}`, region)}
                   className="card-edge group flex h-full flex-col overflow-hidden hover:-translate-y-1.5 hover:shadow-lift"
                 >
                   <div className="relative h-36 overflow-hidden bg-navy-deep">

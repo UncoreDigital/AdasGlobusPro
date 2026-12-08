@@ -27,6 +27,8 @@
  * most concretely useful copy on the old pages.
  */
 
+import type { RegionCode } from "@/lib/regions";
+
 export type Industry = {
   slug: string;
   /** Short label for nav, cards and breadcrumbs. */
@@ -405,8 +407,61 @@ export const industries: Industry[] = [
 
 export const industrySlugs = industries.map((i) => i.slug);
 
-export function getIndustry(slug: string) {
-  return industries.find((i) => i.slug === slug);
+const canadianIndustryMeta: Record<string, { description: string; summary?: string; note: string }> = {
+  manufacturing: {
+    description:
+      "Standard costing, inventory valuation, WIP schedules, multi-plant P&L and GST/HST compliance for Canadian manufacturers.",
+    note: "For Canadian manufacturing engagements, we align costing and inventory schedules to ASPE or IFRS, track GST/HST and provincial sales tax rules across provinces, and maintain audit-ready support for T2 corporate filings.",
+  },
+  "it-software-tech-services": {
+    summary:
+      "Recurring revenue recognition, deferred revenue waterfalls and multi-province indirect tax for technology businesses.",
+    description:
+      "Subscription revenue recognition, deferred revenue waterfalls, R&D tracking and GST/HST/QST compliance for Canadian SaaS and IT firms.",
+    note: "For Canadian technology practices, we support ASPE and IFRS revenue recognition, SR&ED cost tracking schedules, and multi-province GST/HST, QST and PST registration and filing requirements.",
+  },
+  hospitality: {
+    description:
+      "Night audit reconciliation, USALI departmental reporting, shift-based payroll and GST/HST & lodging tax for Canadian hotels and F&B.",
+    note: "For Canadian hospitality clients, we handle daily PMS/POS reconciliations, provincial payroll and vacation-pay rules, and municipal accommodation tax alongside GST/HST and PST filings.",
+  },
+  "qsr-restaurants-food-chains": {
+    description:
+      "Location-level P&L, weekly prime cost reporting, delivery platform reconciliation and GST/HST compliance for Canadian food-service groups.",
+    note: "For Canadian restaurant and QSR operators, we reconcile DoorDash, Uber Eats and SkipTheDishes deposits gross-to-net, track prime cost weekly per location, and manage GST/HST/QST across jurisdictions.",
+  },
+  "e-commerce": {
+    description:
+      "Multi-channel reconciliation, marketplace fee accounting, landed cost tracking and GST/HST/QST/PST compliance for Canadian D2C brands.",
+    note: "For Canadian e-commerce brands, we reconcile Shopify, Amazon.ca and payment processor payouts gross-to-net, track customs duty and landed costs, and monitor federal GST/HST and provincial PST/QST thresholds.",
+  },
+};
+
+export function getIndustries(region?: RegionCode | null): Industry[] {
+  if (region !== "ca") return industries;
+  return industries.map((industry) => {
+    const ca = canadianIndustryMeta[industry.slug];
+    if (!ca) return industry;
+    return {
+      ...industry,
+      summary: ca.summary ?? industry.summary,
+      meta: { ...industry.meta, description: ca.description },
+    };
+  });
+}
+
+export function getIndustry(slug: string, region?: RegionCode | null) {
+  const found = industries.find((i) => i.slug === slug);
+  if (!found) return undefined;
+  if (region !== "ca") return found;
+  const ca = canadianIndustryMeta[found.slug];
+  if (!ca) return found;
+  return {
+    ...found,
+    summary: ca.summary ?? found.summary,
+    intro: [ca.note, ...found.intro],
+    meta: { ...found.meta, description: ca.description },
+  };
 }
 
 /** The industries index intro. */

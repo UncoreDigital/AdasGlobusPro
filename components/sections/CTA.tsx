@@ -2,6 +2,7 @@ import { ArrowRight, Mail, Phone } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 import { buildCta } from "@/lib/content";
+import { localizePath, type RegionCode } from "@/lib/regions";
 import { site } from "@/lib/site";
 
 /**
@@ -14,11 +15,13 @@ export default function CTA({
   body = buildCta.body,
   label = buildCta.cta.label,
   href = buildCta.cta.href,
+  region,
 }: {
   heading?: string;
   body?: string;
   label?: string;
   href?: string;
+  region?: RegionCode | null;
 }) {
   return (
     <section className="relative overflow-hidden bg-navy-deep">
@@ -45,7 +48,7 @@ export default function CTA({
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Button href={href} size="lg">
+            <Button href={localizePath(href, region)} size="lg">
               {label}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>

@@ -18,7 +18,14 @@ export default function EngagementModels({
   onDark?: boolean;
 }) {
   return (
-    <section className={onDark ? "section relative overflow-hidden bg-navy-deep" : "section bg-white"}>
+    <section
+      id="engagement-models"
+      className={
+        onDark
+          ? "section relative scroll-mt-28 overflow-hidden bg-navy-deep"
+          : "section scroll-mt-28 bg-white"
+      }
+    >
       {onDark && <div className="absolute inset-0 bg-grid opacity-40" aria-hidden="true" />}
 
       <div className="container relative">

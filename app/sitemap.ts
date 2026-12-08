@@ -1,16 +1,15 @@
 import type { MetadataRoute } from "next";
 import { industrySlugs } from "@/lib/industries-data";
 import { getPosts } from "@/lib/posts";
+import { localizePath, regionCodes } from "@/lib/regions";
 import { serviceSlugs } from "@/lib/services-data";
 import { features, site } from "@/lib/site";
 
 /**
  * Sitemap.
  *
- * Routes are derived from the same data files the pages and the navigation
- * render from, so a service added to services-data.ts is in the sitemap without
- * anyone remembering to add it — and a service removed cannot linger here
- * pointing at a 404.
+ * Emits unprefixed routes plus `/us/...` and `/ca/...` localized variants with
+ * `hreflang` alternates so search engines discover both country practices.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -20,11 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/about", priority: 0.8, freq: "monthly" },
     { path: "/team", priority: 0.7, freq: "monthly" },
     { path: "/services", priority: 0.9, freq: "monthly" },
-    /* High priority: it is what the top nav points at, and it carries the role
-       vocabulary the client's outreach uses. */
     { path: "/accounting-roles", priority: 0.9, freq: "monthly" },
-    /* Dropped from 0.8 when industries left the top nav — the pages stay, but
-       they are no longer a primary entry point. */
     { path: "/industries", priority: 0.6, freq: "monthly" },
     { path: "/technology-and-security", priority: 0.7, freq: "monthly" },
     { path: "/faqs", priority: 0.6, freq: "monthly" },
@@ -32,16 +27,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/privacy-policy", priority: 0.2, freq: "yearly" },
   ];
 
-  const routes: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
-    url: `${site.url}${route.path}`,
+  const entries: {
+    path: string;
+    lastModified: Date;
+    changeFrequency: "weekly" | "monthly" | "yearly";
+    priority: number;
+  }[] = staticRoutes.map((route) => ({
+    path: route.path || "/",
     lastModified: now,
     changeFrequency: route.freq,
     priority: route.priority,
   }));
 
   for (const slug of serviceSlugs) {
-    routes.push({
-      url: `${site.url}/services/${slug}`,
+    entries.push({
+      path: `/services/${slug}`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.85,
@@ -49,8 +49,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const slug of industrySlugs) {
-    routes.push({
-      url: `${site.url}/industries/${slug}`,
+    entries.push({
+      path: `/industries/${slug}`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.75,
@@ -58,8 +58,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   if (features.insights) {
-    routes.push({
-      url: `${site.url}/blog`,
+    entries.push({
+      path: "/blog",
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.7,
@@ -67,11 +67,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const posts = await getPosts();
     for (const post of posts) {
-      routes.push({
-        url: `${site.url}/blog/${post.slug}`,
+      entries.push({
+        path: `/blog/${post.slug}`,
         lastModified: new Date(post.updated_at),
         changeFrequency: "monthly",
         priority: 0.6,
+      });
+    }
+  }
+
+  const routes: MetadataRoute.Sitemap = [];
+  for (const entry of entries) {
+    const languages = {
+      "en-US": `${site.url}${localizePath(entry.path, "us")}`,
+      "en-CA": `${site.url}${localizePath(entry.path, "ca")}`,
+    };
+
+    routes.push({
+      url: `${site.url}${entry.path === "/" ? "" : entry.path}`,
+      lastModified: entry.lastModified,
+      changeFrequency: entry.changeFrequency,
+      priority: entry.priority,
+      alternates: { languages },
+    });
+
+    for (const code of regionCodes) {
+      routes.push({
+        url: `${site.url}${localizePath(entry.path, code)}`,
+        lastModified: entry.lastModified,
+        changeFrequency: entry.changeFrequency,
+        priority: entry.priority,
+        alternates: { languages },
       });
     }
   }

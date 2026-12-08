@@ -1,5 +1,5 @@
 import { normaliseOrigin } from "@/lib/origin";
-import { defaultRegion, getRegion, type RegionLink } from "@/lib/regions";
+import { defaultRegion, getRegion, type RegionCode, type RegionLink } from "@/lib/regions";
 
 /**
  * Single source of truth for brand, contact and navigation.
@@ -330,6 +330,50 @@ export const timeZones = [
   { label: "Mountain", tz: "America/Denver", abbr: "MT", cities: "Denver · Calgary" },
   { label: "Pacific", tz: "America/Los_Angeles", abbr: "PT", cities: "Los Angeles · Vancouver" },
 ] as const;
+
+export type TimeZoneEntry = {
+  label: string;
+  tz: string;
+  abbr: string;
+  cities: string;
+};
+
+/** Time zones tailored to the active country view. */
+export function timeZonesForRegion(region?: RegionCode | null): readonly TimeZoneEntry[] {
+  if (region === "us") {
+    return [
+      { label: "Eastern", tz: "America/New_York", abbr: "ET", cities: "New York · Boston" },
+      { label: "Central", tz: "America/Chicago", abbr: "CT", cities: "Chicago · Dallas" },
+      { label: "Mountain", tz: "America/Denver", abbr: "MT", cities: "Denver · Sheridan" },
+      { label: "Pacific", tz: "America/Los_Angeles", abbr: "PT", cities: "Los Angeles · Seattle" },
+    ];
+  }
+  if (region === "ca") {
+    return [
+      { label: "Atlantic", tz: "America/Halifax", abbr: "AT", cities: "Halifax" },
+      { label: "Eastern", tz: "America/Toronto", abbr: "ET", cities: "Toronto · Montreal" },
+      { label: "Central", tz: "America/Winnipeg", abbr: "CT", cities: "Winnipeg" },
+      { label: "Mountain", tz: "America/Edmonton", abbr: "MT", cities: "Edmonton · Calgary" },
+      { label: "Pacific", tz: "America/Vancouver", abbr: "PT", cities: "Vancouver" },
+    ];
+  }
+  return timeZones;
+}
+
+/** Primary North American office for the active region. */
+export function officeForRegion(region?: RegionCode | null): Office {
+  if (region === "ca") return offices.find((o) => o.code === "CA") ?? offices[0];
+  return offices.find((o) => o.primary) ?? offices[0];
+}
+
+/** Offices ordered with the active market's North American office first. */
+export function officesForRegion(region?: RegionCode | null): Office[] {
+  if (region !== "ca") return offices;
+  const ca = offices.find((o) => o.code === "CA");
+  const us = offices.find((o) => o.code === "US");
+  const rest = offices.filter((o) => o.code !== "CA" && o.code !== "US");
+  return [ca, us, ...rest].filter((o): o is Office => Boolean(o));
+}
 
 /**
  * Feature switches for work that is built but not being shown yet.

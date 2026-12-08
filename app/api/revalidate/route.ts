@@ -69,16 +69,21 @@ export async function POST(request: Request) {
       post joins it, and the sitemap enumerates published slugs.
     */
     flush("/blog");
+    flush("/us/blog");
+    flush("/ca/blog");
     flush("/sitemap.xml");
-    if (slug) flush(`/blog/${slug}`);
+    if (slug) {
+      flush(`/blog/${slug}`);
+      flush(`/us/blog/${slug}`);
+      flush(`/ca/blog/${slug}`);
+    }
 
     /*
       A slug rename leaves the old path prerendered and still serving, so flush
-      the whole /blog/[slug] segment as well. This also covers the related-posts
-      rail, which renders other posts' titles inside a page whose own slug did
-      not change.
+      the whole /blog/[slug] and /[region]/blog/[slug] segments as well.
     */
     flush("/blog/[slug]", "page");
+    flush("/[region]/blog/[slug]", "page");
   }
 
   return NextResponse.json({ scope, revalidated, at: Date.now() });

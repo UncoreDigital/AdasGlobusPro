@@ -4,7 +4,8 @@ import Reveal, { RevealGroup, RevealItem } from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { getIcon } from "@/lib/icons";
-import { services, servicesIntro } from "@/lib/services-data";
+import { localizePath, type RegionCode } from "@/lib/regions";
+import { getServices, getServicesIntro } from "@/lib/services-data";
 
 /**
  * The five service lines.
@@ -18,12 +19,16 @@ export default function ServicesGrid({
   heading = "A Fully Integrated Accounting Outsourcing Platform",
   accent = "From Transactional Processing to Strategic Advisory",
   showCta = true,
+  region,
 }: {
   heading?: string;
   accent?: string;
   showCta?: boolean;
+  region?: RegionCode | null;
 }) {
-  const [flagship, ...rest] = services;
+  const list = getServices(region);
+  const intro = getServicesIntro(region);
+  const [flagship, ...rest] = list;
   const FlagshipIcon = getIcon(flagship.icon);
 
   return (
@@ -33,7 +38,7 @@ export default function ServicesGrid({
           eyebrow="Our Expertise"
           title={heading}
           accent={accent}
-          lead={servicesIntro.body}
+          lead={intro.body}
           align="center"
         />
 
@@ -41,7 +46,7 @@ export default function ServicesGrid({
           {/* Flagship — spans the row, laid out as a split card. */}
           <RevealItem className="lg:col-span-4">
             <Link
-              href={`/services/${flagship.slug}`}
+              href={localizePath(`/services/${flagship.slug}`, region)}
               className="card-edge group grid gap-8 overflow-hidden p-7 hover:shadow-lift md:grid-cols-[1.4fr_1fr] md:p-9"
             >
               <div>
@@ -76,7 +81,7 @@ export default function ServicesGrid({
             return (
               <RevealItem key={service.slug}>
                 <Link
-                  href={`/services/${service.slug}`}
+                  href={localizePath(`/services/${service.slug}`, region)}
                   className="card-edge group flex h-full flex-col p-7 hover:-translate-y-1.5 hover:shadow-lift"
                 >
                   <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-brand/10 text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
@@ -100,7 +105,7 @@ export default function ServicesGrid({
 
         {showCta && (
           <Reveal className="mt-12 flex justify-center">
-            <Button href="/services" variant="outline" size="lg">
+            <Button href={localizePath("/services", region)} variant="outline" size="lg">
               View all services
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>

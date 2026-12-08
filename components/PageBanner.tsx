@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import Reveal from "@/components/Reveal";
+import { localizePath, type RegionCode } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
 /**
@@ -38,6 +39,7 @@ export default function PageBanner({
   breadcrumbs = [],
   image,
   imageAlt,
+  region,
 }: {
   eyebrow?: string;
   title: string;
@@ -53,6 +55,7 @@ export default function PageBanner({
    * is noise to a screen reader.
    */
   imageAlt?: string;
+  region?: RegionCode | null;
 }) {
   return (
     <section className="relative overflow-hidden bg-navy-deep">
@@ -93,7 +96,7 @@ export default function PageBanner({
           <nav aria-label="Breadcrumb" className="mb-6">
             <ol className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-white/50">
               <li>
-                <Link href="/" className="transition-colors hover:text-accent-light">
+                <Link href={localizePath("/", region)} className="transition-colors hover:text-accent-light">
                   Home
                 </Link>
               </li>
@@ -101,7 +104,10 @@ export default function PageBanner({
                 <li key={crumb.name} className="flex items-center gap-1.5">
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                   {crumb.href && i < breadcrumbs.length - 1 ? (
-                    <Link href={crumb.href} className="transition-colors hover:text-accent-light">
+                    <Link
+                      href={localizePath(crumb.href, region)}
+                      className="transition-colors hover:text-accent-light"
+                    >
                       {crumb.name}
                     </Link>
                   ) : (

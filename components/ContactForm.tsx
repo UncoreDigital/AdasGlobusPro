@@ -1,15 +1,39 @@
 "use client";
 
-import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import Flag from "@/components/Flag";
 import { trackEvent } from "@/components/GoogleAnalytics";
-import { caProvinces, serviceInterests, usStates } from "@/lib/content";
-import { contactSchema } from "@/lib/validation";
+import { useRegion } from "@/components/RegionSwitcher";
+import { Button } from "@/components/ui/Button";
+import { caProvinces, getServiceInterests, usStates } from "@/lib/content";
+import { getRegion, regions, type RegionCode } from "@/lib/regions";
 import { cn } from "@/lib/utils";
+import { contactSchema } from "@/lib/validation";
 
 type FieldErrors = Partial<Record<string, string>>;
+
+function SearchParamInterestSync({
+  interests,
+  onMatch,
+}: {
+  interests: string[];
+  onMatch: (interest: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const initialInterest = searchParams.get("interest");
+
+  useEffect(() => {
+    if (!initialInterest) return;
+    const match = interests.find(
+      (item) => item.toLowerCase() === initialInterest.toLowerCase()
+    );
+    if (match) onMatch(match);
+  }, [initialInterest, interests, onMatch]);
+
+  return null;
+}
 
 /**
  * The lead form.
@@ -18,15 +42,26 @@ type FieldErrors = Partial<Record<string, string>>;
  * drift. Field errors are shown inline and the first invalid field is focused —
  * a summary at the top of a nine-field form makes the reader hunt.
  *
- * On success the form is replaced rather than cleared: a blank form after
- * submission reads as "that did not go through" and produces duplicates.
+ * Country-aware: puts the active market's State/Province list first, offers
+ * relevant service interests, and honours `?interest=` query parameters without
+ * suspending the form's SSR output.
  */
-export default function ContactForm() {
+export default function ContactForm({ region: propRegion }: { region?: RegionCode | null }) {
   const pathname = usePathname();
+  const { region: ctxRegion, routeRegion, setRegion } = useRegion();
+  const activeRegion = propRegion ?? routeRegion ?? ctxRegion;
+  const interests = useMemo(() => getServiceInterests(activeRegion), [activeRegion]);
+
   const [state, setState] = useState<"idle" | "submitting" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
+
+  const applyInitialInterest = useMemo(
+    () => (match: string) =>
+      setSelected((current) => (current.includes(match) ? current : [...current, match])),
+    []
+  );
 
   const toggleService = (value: string) =>
     setSelected((current) =>
@@ -106,8 +141,51 @@ export default function ContactForm() {
     );
   }
 
+  const currentMarket = getRegion(activeRegion);
+  const otherMarket = regions.find((r) => r.code !== activeRegion) ?? regions[1];
+  const isCanada = activeRegion === "ca";
+
+  const canadaOptgroup = (
+    <optgroup key="ca" label="Canada">
+      {caProvinces.map((province) => (
+        <option key={province} value={`${province}, Canada`}>
+          {province}
+        </option>
+      ))}
+      <option value="Multiple provinces, Canada">Multiple provinces</option>
+    </optgroup>
+  );
+
+  const usOptgroup = (
+    <optgroup key="us" label="United States">
+      {usStates.map((st) => (
+        <option key={st} value={st}>
+          {st}
+        </option>
+      ))}
+      <option value="Multiple states">Multiple states</option>
+    </optgroup>
+  );
+
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
+      <Suspense fallback={null}>
+        <SearchParamInterestSync interests={interests} onMatch={applyInitialInterest} />
+      </Suspense>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-slate-50 px-4 py-3 text-[13px]">
+        <span className="flex items-center gap-2 font-semibold text-navy-deep">
+          <Flag code={currentMarket.iso} />
+          Enquiry context: {currentMarket.name} practice
+        </span>
+        <button
+          type="button"
+          onClick={() => setRegion(otherMarket.code)}
+          className="inline-flex items-center gap-1.5 font-semibold text-brand transition-colors hover:text-brand-light"
+        >
+          Switch to {otherMarket.short}
+        </button>
+      </div>
+
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Full name" name="name" required error={errors.name} autoComplete="name" />
         <Field
@@ -124,34 +202,18 @@ export default function ContactForm() {
 
       <div>
         <label htmlFor="state" className="mb-2 block text-[13px] font-semibold text-navy-deep">
-          State / Province
+          {isCanada ? "Province / State" : "State / Province"}
         </label>
-        {/* Stored as free text, so provinces needed no migration. The country
-            is prefixed on the Canadian values so a lead reads unambiguously
-            in the admin table and the notification email. */}
         <select
           id="state"
           name="state"
           defaultValue=""
           className="h-12 w-full rounded-lg border border-input bg-white px-4 text-[14.5px] text-ink transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
         >
-          <option value="">Select a state or province</option>
-          <optgroup label="United States">
-            {usStates.map((state) => (
-              <option key={state} value={state}>
-                {state}
-              </option>
-            ))}
-            <option value="Multiple states">Multiple states</option>
-          </optgroup>
-          <optgroup label="Canada">
-            {caProvinces.map((province) => (
-              <option key={province} value={`${province}, Canada`}>
-                {province}
-              </option>
-            ))}
-            <option value="Multiple provinces, Canada">Multiple provinces</option>
-          </optgroup>
+          <option value="">
+            {isCanada ? "Select a province or state" : "Select a state or province"}
+          </option>
+          {isCanada ? [canadaOptgroup, usOptgroup] : [usOptgroup, canadaOptgroup]}
           <optgroup label="Other">
             <option value="Both the U.S. and Canada">Both the U.S. and Canada</option>
             <option value="Outside the U.S. and Canada">Outside the U.S. and Canada</option>
@@ -164,7 +226,7 @@ export default function ContactForm() {
           What are you interested in?
         </legend>
         <div className="flex flex-wrap gap-2">
-          {serviceInterests.map((service) => {
+          {interests.map((service) => {
             const active = selected.includes(service);
             return (
               <button

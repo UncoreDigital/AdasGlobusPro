@@ -36,7 +36,7 @@
  *     place that now says so outright.
  */
 
-import type { CountryIso } from "@/lib/regions";
+import type { CountryIso, RegionCode } from "@/lib/regions";
 
 /* ---------------------------------------------------------------------------
    The liability boundary used to live here as `boundary`, rendered as a
@@ -63,7 +63,42 @@ export const hero = {
     "Potentially 60%+ below a full-time hire",
     "3-day free trial",
   ],
+  proofBullets: [
+    "Part-time, full-time or seasonal",
+    "Working inside your own software",
+    "Secure remote desktop environment",
+  ],
 };
+
+export function getHeroContent(region?: RegionCode | null) {
+  if (region === "us") {
+    return {
+      ...hero,
+      headlineAccent: "Without Adding U.S. Headcount",
+      subhead: "Accounting capacity for U.S. CPA and accounting firms",
+      lead: "Qualified bookkeepers, accountants, tax preparers and reviewers trained on U.S. GAAP, IRS filings and multi-state SALT, working inside your software as part of your team.",
+      proofBullets: [
+        "Part-time, full-time or seasonal",
+        "U.S. GAAP, IRS returns and SALT support",
+        "Secure remote desktop environment",
+      ],
+    };
+  }
+  if (region === "ca") {
+    return {
+      ...hero,
+      headlineAccent: "Without Adding Canadian Headcount",
+      subhead: "Accounting capacity for Canadian CPA and accounting firms",
+      lead: "Qualified bookkeepers, accountants, tax preparers and reviewers trained on CRA compliance, ASPE and Canadian tax filings, working inside your software as part of your team.",
+      proofBullets: [
+        "Part-time, full-time or seasonal",
+        "CRA compliance across T1, T2, T3 and GST/HST",
+        "Secure remote desktop environment",
+      ],
+    };
+  }
+  return hero;
+}
 
 export const aboutTeaser = {
   eyebrow: "Who We Are",
@@ -93,7 +128,7 @@ export const whyUs = [
   },
   {
     title: "Native to Your Software",
-    body: "We work inside the environment you already run (QuickBooks, Xero, Sage Intacct, NetSuite) and the tax stack on top of it: UltraTax CS, Drake, ProSeries, Lacerte, CCH Axcess. No migration, no new chart of accounts, nothing your clients would notice.",
+    body: "We work inside the environment you already run (QuickBooks, Xero, Sage Intacct, NetSuite) and the tax stack on top of it: UltraTax CS, Drake, ProSeries, Lacerte, CCH Axcess, Taxprep, Cantax and ProFile. No migration, no new chart of accounts, nothing your clients would notice.",
     icon: "Plug",
   },
   {
@@ -103,6 +138,38 @@ export const whyUs = [
     icon: "BadgeCheck",
   },
 ];
+
+export function getWhyUs(region?: RegionCode | null) {
+  if (region === "us") {
+    return [
+      whyUs[0],
+      {
+        ...whyUs[1],
+        body: "We work inside the environment you already run (QuickBooks, Xero, Sage Intacct, NetSuite) and the U.S. tax stack on top of it: UltraTax CS, Drake, ProSeries, ProConnect, Lacerte and CCH Axcess. No migration, no new chart of accounts, nothing your clients would notice.",
+      },
+      {
+        title: "Trained on U.S. GAAP & IRS Standards",
+        body: "U.S. GAAP, IRS filing rules and AICPA workpaper expectations from day one, including multi-state SALT nexus, 1099/W-2 filings, and the documentation depth expected by U.S. partners and peer reviewers.",
+        icon: "BadgeCheck",
+      },
+    ];
+  }
+  if (region === "ca") {
+    return [
+      whyUs[0],
+      {
+        ...whyUs[1],
+        body: "We work inside the environment you already run (QuickBooks Online, Xero, Sage, NetSuite, CaseWare) and the Canadian tax stack on top of it: Taxprep, Cantax, ProFile and DT Max. No migration, no new chart of accounts, nothing your clients would notice.",
+      },
+      {
+        title: "Trained on Canadian & CRA Standards",
+        body: "ASPE, IFRS, CRA compliance and provincial rules from day one, including T1/T2/T3 preparation, GIFI mapping, GST/HST/QST reconciliations, T4/T5 slips, and the documentation depth expected by Canadian reviewers.",
+        icon: "BadgeCheck",
+      },
+    ];
+  }
+  return whyUs;
+}
 
 /**
  * Busy-season band — NEW, not on the global site.
@@ -120,6 +187,29 @@ export const busySeason = {
   /* The filing calendar that sat beside this text was removed on the client's
      21 October document. See components/sections/BusySeason.tsx. */
 };
+
+export function getBusySeasonContent(region?: RegionCode | null) {
+  if (region === "us") {
+    return {
+      ...busySeason,
+      accentHeading: "Decide Your Year",
+      body: "Between the January 31 W-2 and 1099 deadline, the March 17 S-Corp and partnership deadlines, and April 15, a U.S. practice needs roughly twice the preparer capacity it can justify carrying for the other eight months. Hire for the peak and you carry the cost through the trough. Do not hire, and you turn work away or burn out the people you have.",
+    };
+  }
+  if (region === "ca") {
+    return {
+      ...busySeason,
+      accentHeading: "Decide Your Year",
+      body: "Between the end-of-February T4 and T5 slip deadline, March 31 trust filings, April 30 T1 deadlines and staggered corporate T2 year-ends, a Canadian practice needs surge preparer capacity it cannot justify carrying year-round. Hire for the peak and you carry the cost through the quiet months. Do not hire, and partners end up preparing returns instead of advising clients.",
+      resolution:
+        "Seasonal capacity solves the arithmetic. Bring people on ahead of February slip deadlines and stand them down after tax season, staffed by professionals who learned your templates in the autumn so week one is productive rather than instructional.",
+    };
+  }
+  return {
+    ...busySeason,
+    accentHeading: "Decide Your Year",
+  };
+}
 
 /** "Our USPs — Operational Commitments Embedded Into Every Engagement" */
 export const usps = [
@@ -206,6 +296,22 @@ export const coverage = {
     },
   ],
 };
+
+export function getCoverageContent(region?: RegionCode | null) {
+  if (region === "us") {
+    return {
+      ...coverage,
+      kicker: "Coverage across all four continental U.S. time zones, Eastern through Pacific.",
+    };
+  }
+  if (region === "ca") {
+    return {
+      ...coverage,
+      kicker: "Coverage across Canadian time zones, Atlantic through Pacific.",
+    };
+  }
+  return coverage;
+}
 
 export const freeTrial = {
   eyebrow: "Try Before You Commit",
@@ -614,6 +720,27 @@ export const accountingRoles: AccountingRole[] = [
   },
 ];
 
+export function getAccountingRoles(region?: RegionCode | null): AccountingRole[] {
+  return accountingRoles.map((role) => {
+    if (role.name !== "Payroll Support") return role;
+    if (region === "us") {
+      return {
+        ...role,
+        body: "Payroll processing and filings across federal, state and local jurisdictions, including multi-state and shift-based workforces.",
+        tasks: ["Payroll runs", "940 / 941 filings", "W-2 and 1099 filings"],
+      };
+    }
+    if (region === "ca") {
+      return {
+        ...role,
+        body: "Payroll processing and remittances across federal and provincial jurisdictions, including multi-province and shift-based workforces.",
+        tasks: ["Payroll runs", "PD7A remittances", "T4, T4A and T5 slips"],
+      };
+    }
+    return role;
+  });
+}
+
 /**
  * Tax preparation and review, for both countries.
  *
@@ -640,6 +767,7 @@ export const taxDesk = {
   countries: [
     {
       code: "US" as CountryIso,
+      region: "us" as RegionCode,
       title: "U.S. Tax Preparation & Review",
       body: "Returns across 1040, 1120, 1120-S, 1065, 1041 and 990, prepared review-ready with diagnostics cleared, then given a second technical review before they reach your partner.",
       forms: "1040, 1120, 1120-S, 1065, 1041 and 990",
@@ -647,6 +775,7 @@ export const taxDesk = {
     },
     {
       code: "CA" as CountryIso,
+      region: "ca" as RegionCode,
       title: "Canadian Tax Preparation & Review",
       body: "Returns for T1, T2 and T3, covering individuals, corporations and trusts, prepared to CRA requirements, then given a second technical review before they reach your partner.",
       forms: "T1, T2 and T3 (individuals, corporations and trusts)",
@@ -654,6 +783,26 @@ export const taxDesk = {
     },
   ],
 };
+
+export function getTaxDesk(region?: RegionCode | null) {
+  if (region === "us") {
+    return {
+      ...taxDesk,
+      heading: "U.S. Tax Preparation & Review",
+      lead: "Review-ready federal, multi-state and specialist returns prepared in your U.S. tax software and checked by a second reviewer.",
+      countries: [taxDesk.countries[0], taxDesk.countries[1]],
+    };
+  }
+  if (region === "ca") {
+    return {
+      ...taxDesk,
+      heading: "Canadian Tax Preparation & Review",
+      lead: "Review-ready T1, T2, T3, T5013 and GST/HST returns prepared in your Canadian tax software and checked to CRA requirements.",
+      countries: [taxDesk.countries[1], taxDesk.countries[0]],
+    };
+  }
+  return taxDesk;
+}
 
 /* ---------------------------------------------------------------------------
    Cost advantage.
@@ -679,6 +828,28 @@ export const costAdvantage = {
   footnote:
     "Actual saving depends on role, seniority and engagement model. We will put a specific number against your specific role on the call, not a brochure figure.",
 };
+
+export function getCostAdvantageContent(region?: RegionCode | null) {
+  if (region === "us") {
+    return {
+      ...costAdvantage,
+      avoided: [
+        { item: "Benefits and payroll taxes", note: "Health cover, 401(k) match, FICA, FUTA and SUTA" },
+        ...costAdvantage.avoided.slice(1),
+      ],
+    };
+  }
+  if (region === "ca") {
+    return {
+      ...costAdvantage,
+      avoided: [
+        { item: "Benefits and payroll taxes", note: "Extended health, RRSP match, CPP, EI and provincial payroll taxes" },
+        ...costAdvantage.avoided.slice(1),
+      ],
+    };
+  }
+  return costAdvantage;
+}
 
 /* ---------------------------------------------------------------------------
    Technology & Security
@@ -1088,6 +1259,8 @@ export const softwareStack: Record<string, SoftwareTool[]> = {
     { name: "ProConnect", logo: "/assets/software/proconnect.webp" },
     { name: "CCH Axcess" },
     { name: "Lacerte" },
+    { name: "Taxprep" },
+    { name: "ProFile" },
   ],
   "Audit & Workpapers": [
     { name: "CaseWare", logo: "/assets/software/caseware.webp" },
@@ -1105,6 +1278,69 @@ export const softwareStack: Record<string, SoftwareTool[]> = {
 
 /** Flat list, for the marquee. */
 export const softwareFlat: SoftwareTool[] = Object.values(softwareStack).flat();
+
+/** Country-specific software stacks so U.S. and Canadian firms see their own tools first. */
+export function getSoftwareStack(region?: RegionCode | null): Record<string, SoftwareTool[]> {
+  if (region === "us") {
+    return {
+      "Accounting & Bookkeeping": softwareStack["Accounting & Bookkeeping"],
+      "U.S. Tax Preparation": [
+        { name: "UltraTax CS" },
+        { name: "Drake Tax", logo: "/assets/software/drake-tax.webp" },
+        { name: "ProSeries", logo: "/assets/software/proseries.webp" },
+        { name: "ProConnect", logo: "/assets/software/proconnect.webp" },
+        { name: "CCH Axcess" },
+        { name: "Lacerte" },
+      ],
+      "Audit & Workpapers": softwareStack["Audit & Workpapers"],
+      "Payroll & Payables": softwareStack["Payroll & Payables"],
+    };
+  }
+  if (region === "ca") {
+    return {
+      "Accounting & Bookkeeping": [
+        { name: "QuickBooks Online & Desktop", logo: "/assets/software/quickbooks.webp" },
+        { name: "Xero", logo: "/assets/software/xero.webp" },
+        { name: "Sage", logo: "/assets/software/sage.webp" },
+        { name: "NetSuite" },
+      ],
+      "Canadian Tax Preparation": [
+        { name: "Taxprep" },
+        { name: "Cantax" },
+        { name: "ProFile" },
+        { name: "DT Max" },
+      ],
+      "Assurance & Workpapers": [
+        { name: "CaseWare", logo: "/assets/software/caseware.webp" },
+        { name: "Suralink" },
+      ],
+      "Payroll & Payables": [
+        { name: "Wagepoint" },
+        { name: "ADP Canada", logo: "/assets/software/adp.webp" },
+        { name: "Payworks" },
+        { name: "Plooto" },
+        { name: "Dext", logo: "/assets/software/dext.webp" },
+      ],
+    };
+  }
+  return softwareStack;
+}
+
+export function getTechnologyTeaser(region?: RegionCode | null) {
+  if (region === "us") {
+    return {
+      ...technologyTeaser,
+      body: "Our professionals work in the platforms U.S. firms actually run: general ledger, IRS tax preparation, workpapers and payroll. You do not migrate, you do not retrain your staff, and your clients never see a change in how their work is handled.",
+    };
+  }
+  if (region === "ca") {
+    return {
+      ...technologyTeaser,
+      body: "Our professionals work in the platforms Canadian CPA firms actually run: general ledger, CRA tax preparation, CaseWare workpapers and Canadian payroll. You do not migrate, you do not retrain your staff, and your clients never see a change in how their work is handled.",
+    };
+  }
+  return technologyTeaser;
+}
 
 /**
  * U.S. states, for the lead form.
@@ -1156,3 +1392,35 @@ export const serviceInterests = [
   "Payroll or AP/AR support",
   "Not sure yet, advise me",
 ];
+
+export function getServiceInterests(region?: RegionCode | null): string[] {
+  if (region === "ca") {
+    return [
+      "Part-time accounting support",
+      "Full-time dedicated professional",
+      "Busy-season surge capacity",
+      "Bookkeeping & month-end close",
+      "Canadian tax preparation (T1 / T2 / T3)",
+      "GST/HST & indirect tax compliance",
+      "Tax review",
+      "Assurance & CaseWare workpapers",
+      "Canadian payroll or AP/AR support",
+      "Not sure yet, advise me",
+    ];
+  }
+  if (region === "us") {
+    return [
+      "Part-time accounting support",
+      "Full-time dedicated professional",
+      "Busy-season surge capacity",
+      "Bookkeeping & month-end close",
+      "U.S. tax preparation (1040 / 1120 / 1065)",
+      "Multi-state SALT & nexus compliance",
+      "Tax review",
+      "Audit support & workpapers",
+      "Payroll or AP/AR support",
+      "Not sure yet, advise me",
+    ];
+  }
+  return serviceInterests;
+}

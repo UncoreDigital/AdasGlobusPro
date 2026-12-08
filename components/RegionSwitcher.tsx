@@ -1,42 +1,49 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, X } from "lucide-react";
 import Flag from "@/components/Flag";
 import { EASE } from "@/lib/motion";
 import {
   defaultRegion,
+  extractRegionFromPath,
   getRegion,
   isRegionCode,
+  localizePath,
   regionForCountry,
   regionForTimeZone,
   regions,
+  stripRegionFromPath,
   type RegionCode,
 } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
 /**
- * The U.S. / Canada switch at the top right of the header.
+ * The U.S. / Canada switch at the top right of the header and shared region
+ * context for the public marketing site.
  *
  * Two looks, both from the 17 October call: a dropdown (the default, because
  * it takes a third country without a redesign) and side-by-side tabs (what the
- * client asked about). `features.regionSwitcher` in lib/site.ts picks one, so
- * both can be screenshotted for the client before they choose.
+ * client asked about). `features.regionSwitcher` in lib/site.ts picks one.
  *
- * The client also asked that the switch be noticed, not just available: a
- * visitor from Canada should realise on arrival that there is something to
- * change. So until a visitor has used it, the dropdown carries a slow pulse,
- * and once per browser session a short callout names it. Both stop for good
- * the first time the visitor opens the menu, picks a country or dismisses the
- * callout.
- *
- * The starting country follows the visitor's location: Canada for a visitor
- * in Canada, the U.S. for everyone else (client request, 22 October). Their
- * own choice, once made, always wins. See `useRegion`.
+ * Switching countries now routes to `/us/...` or `/ca/...` (preserving the
+ * current subpath and query string) so the URL, page copy, tax forms, software
+ * stack, contact form, and hreflang/canonical SEO all stay in sync.
  *
  * Storage is a convenience only. Every read is guarded, and with storage
- * blocked the site still detects the country, it just cannot remember a choice.
+ * blocked the site still detects the country and routes via URL, it just
+ * cannot remember a choice across visits.
  */
 
 const REGION_KEY = "agp-region";
@@ -45,6 +52,9 @@ const HINT_KEY = "agp-region-hint";
 /* This session's location lookup, so it runs once per visit rather than on
    every full page load. "none" means "not one of ours: use the default". */
 const DETECTED_KEY = "agp-region-detected";
+/* Carries the auto-detected state across the initial `/` -> `/ca` redirect so
+   the one-time callout can still tell Canadian visitors why they landed on /ca. */
+const DETECTED_BANNER_KEY = "agp-region-detected-banner";
 
 function read(storage: () => Storage, key: string) {
   try {
@@ -59,6 +69,14 @@ function write(storage: () => Storage, key: string, value: string) {
     storage().setItem(key, value);
   } catch {
     /* Private mode or blocked storage: the choice just is not remembered. */
+  }
+}
+
+function remove(storage: () => Storage, key: string) {
+  try {
+    storage().removeItem(key);
+  } catch {
+    /* Ignore storage access errors. */
   }
 }
 
@@ -94,28 +112,29 @@ async function detectRegion(): Promise<RegionCode | null> {
   }
 }
 
-/**
- * The visitor's country, plus whether they have discovered the switch yet.
- *
- * Owned once, by the header, and passed down: the desktop switch, the compact
- * one beside the menu button and the one in the drawer are all the same
- * control, and three independent states would disagree after the first click.
- *
- * Which country it starts on, in order:
- *   1. the visitor's own earlier choice, saved in this browser;
- *   2. their location (see `detectRegion`), looked up once per session;
- *   3. the default, the U.S.
- * A detected country is never saved, so someone who travels gets the right
- * one next time; only an explicit choice is remembered.
- *
- * Starts on the default and settles after mount. Reading storage or the
- * location during render would make the server HTML and the first client
- * render differ.
- */
-export function useRegion() {
-  const [region, setRegionState] = useState<RegionCode>(defaultRegion);
+type RegionContextValue = {
+  /** Effective region: URL prefix first, else detected/default region. */
+  region: RegionCode;
+  /** Explicit `/us` or `/ca` prefix in the current URL, or null on unprefixed routes. */
+  routeRegion: RegionCode | null;
+  /** Switch region, persist preference, and navigate to `/us/...` or `/ca/...`. */
+  setRegion: (code: RegionCode) => void;
+  /** Whether the visitor has discovered/used the switcher yet. */
+  discovered: boolean;
+  markDiscovered: () => void;
+  /** True when the current country came from location auto-detection. */
+  detected: boolean;
+};
+
+const RegionContext = createContext<RegionContextValue | null>(null);
+
+export function RegionProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const routeRegion = extractRegionFromPath(pathname);
+
+  const [clientRegion, setClientRegion] = useState<RegionCode>(routeRegion ?? defaultRegion);
   const [discovered, setDiscovered] = useState(true);
-  /** True when the current country came from the visitor's location. */
   const [detected, setDetected] = useState(false);
   /* Set the moment the visitor picks a country, so a lookup that resolves
      after their click cannot overrule it. */
@@ -125,32 +144,46 @@ export function useRegion() {
     setDiscovered(read(local, INTRO_KEY) === "done");
 
     const saved = read(local, REGION_KEY);
-    if (isRegionCode(saved)) {
-      setRegionState(saved);
+    if (routeRegion) {
+      setClientRegion(routeRegion);
+      const banner = read(session, DETECTED_BANNER_KEY);
+      setDetected(!isRegionCode(saved) && banner === routeRegion);
       return;
     }
 
-    const apply = (code: RegionCode | null) => {
-      if (chosen.current || !code) return;
-      setRegionState(code);
-      setDetected(code !== defaultRegion);
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    const basePath = stripRegionFromPath(pathname);
+
+    if (isRegionCode(saved)) {
+      setClientRegion(saved);
+      setDetected(false);
+      router.replace(`${localizePath(basePath, saved)}${search}`);
+      return;
+    }
+
+    const routeToDetected = (code: RegionCode | null) => {
+      if (chosen.current || code !== "ca") return;
+      write(session, DETECTED_BANNER_KEY, code);
+      setClientRegion(code);
+      setDetected(true);
+      router.replace(`${localizePath(basePath, code)}${search}`);
     };
 
     const cached = read(session, DETECTED_KEY);
     if (cached !== null) {
-      apply(isRegionCode(cached) ? cached : null);
+      routeToDetected(isRegionCode(cached) ? cached : null);
       return;
     }
 
     let live = true;
     detectRegion().then((code) => {
       write(session, DETECTED_KEY, code ?? "none");
-      if (live) apply(code);
+      if (live) routeToDetected(code);
     });
     return () => {
       live = false;
     };
-  }, []);
+  }, [pathname, routeRegion, router]);
 
   const markDiscovered = useCallback(() => {
     setDiscovered(true);
@@ -160,15 +193,65 @@ export function useRegion() {
   const setRegion = useCallback(
     (code: RegionCode) => {
       chosen.current = true;
-      setRegionState(code);
+      setClientRegion(code);
       setDetected(false);
       write(local, REGION_KEY, code);
+      remove(session, DETECTED_BANNER_KEY);
       markDiscovered();
+
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      const target = `${localizePath(stripRegionFromPath(pathname), code)}${search}`;
+      const current = `${pathname}${search}`;
+      if (target !== current) {
+        router.push(target);
+      }
     },
-    [markDiscovered]
+    [markDiscovered, pathname, router]
   );
 
-  return { region, setRegion, discovered, markDiscovered, detected };
+  const effectiveRegion = routeRegion ?? clientRegion;
+
+  const value = useMemo<RegionContextValue>(
+    () => ({
+      region: effectiveRegion,
+      routeRegion,
+      setRegion,
+      discovered,
+      markDiscovered,
+      detected,
+    }),
+    [effectiveRegion, routeRegion, setRegion, discovered, markDiscovered, detected]
+  );
+
+  return <RegionContext.Provider value={value}>{children}</RegionContext.Provider>;
+}
+
+/**
+ * The visitor's country, plus whether they have discovered the switch yet.
+ * Reads from the shared `RegionProvider` so header, topbar, page sections and
+ * footer stay synchronized across routes.
+ */
+export function useRegion(): RegionContextValue {
+  const ctx = useContext(RegionContext);
+  const pathname = usePathname();
+  const router = useRouter();
+  const routeRegion = extractRegionFromPath(pathname);
+
+  if (ctx) return ctx;
+
+  return {
+    region: routeRegion ?? defaultRegion,
+    routeRegion,
+    setRegion: (code: RegionCode) => {
+      write(local, REGION_KEY, code);
+      write(local, INTRO_KEY, "done");
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      router.push(`${localizePath(stripRegionFromPath(pathname), code)}${search}`);
+    },
+    discovered: true,
+    markDiscovered: () => write(local, INTRO_KEY, "done"),
+    detected: false,
+  };
 }
 
 type SwitcherProps = {
