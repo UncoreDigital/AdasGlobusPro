@@ -48,7 +48,7 @@ export default function AccountingRoles({
           {roles.slice(0, TAX_SLOT).map((role) => (
             <RoleCard key={role.name} role={role} />
           ))}
-          <TaxDeskCard desk={desk} region={region} />
+          <TaxDeskCard desk={desk} />
           {roles.slice(TAX_SLOT).map((role) => (
             <RoleCard key={role.name} role={role} />
           ))}
@@ -141,12 +141,12 @@ function RoleCard({ role }: { role: AccountingRole }) {
 
 function TaxDeskCard({
   desk,
-  region,
 }: {
   desk: ReturnType<typeof getTaxDesk>;
-  region?: RegionCode | null;
 }) {
   const Icon = getIcon(desk.icon);
+  const singleCountry = desk.countries.length === 1 ? desk.countries[0] : null;
+
   return (
     <RevealItem className={cn(cardClass, "sm:col-span-2 sm:p-8")}>
       <div className="flex items-start gap-4">
@@ -157,7 +157,8 @@ function TaxDeskCard({
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-dark">
             {desk.eyebrow}
           </p>
-          <h3 className="mt-1.5 text-[19px] font-bold leading-snug text-navy-deep">
+          <h3 className="mt-1.5 flex items-center gap-2.5 text-[19px] font-bold leading-snug text-navy-deep">
+            {singleCountry && <Flag code={singleCountry.code} className="h-[1.1rem]" />}
             {desk.heading}
           </h3>
         </div>
@@ -165,22 +166,40 @@ function TaxDeskCard({
 
       <p className="mt-4 text-[14px] leading-[1.7] text-ink-muted">{desk.lead}</p>
 
-      <div className="mt-6 grid flex-1 gap-7 md:grid-cols-2 md:gap-0 md:divide-x md:divide-border">
-        {desk.countries.map((country, i) => {
-          const isActive = region === country.region;
-          return (
+      {singleCountry ? (
+        <div className="mt-5 grid flex-1 items-start gap-6 md:grid-cols-[1.15fr_1fr]">
+          <div className="flex h-full flex-col">
+            <p className="flex-1 text-[13.5px] leading-[1.7] text-ink-muted">
+              {singleCountry.body}
+            </p>
+            <Link
+              href={localizePath("/services/spectrum-of-taxes", singleCountry.region)}
+              className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-brand transition-colors hover:text-brand-light"
+            >
+              Explore {singleCountry.code === "US" ? "U.S." : "Canadian"} tax scope
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <dl className="divide-y divide-border rounded-lg bg-slate-50 px-4 text-[12.5px] leading-snug">
+            <div className="grid grid-cols-[6.25rem_1fr] gap-3 py-2.5">
+              <dt className="text-ink-muted">Form numbers</dt>
+              <dd className="font-semibold text-navy-deep">{singleCountry.forms}</dd>
+            </div>
+            <div className="grid grid-cols-[6.25rem_1fr] gap-3 py-2.5">
+              <dt className="text-ink-muted">Key focus</dt>
+              <dd className="font-semibold text-navy-deep">{singleCountry.focus}</dd>
+            </div>
+          </dl>
+        </div>
+      ) : (
+        <div className="mt-6 grid flex-1 gap-7 md:grid-cols-2 md:gap-0 md:divide-x md:divide-border">
+          {desk.countries.map((country, i) => (
             <div key={country.code} className={cn("flex flex-col", i === 0 ? "md:pr-6" : "md:pl-6")}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="flex items-center gap-2.5 text-[15.5px] font-bold leading-snug text-navy-deep">
-                  <Flag code={country.code} className="h-[1.05rem]" />
-                  {country.title}
-                </h4>
-                {isActive && (
-                  <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-accent-dark">
-                    Selected
-                  </span>
-                )}
-              </div>
+              <h4 className="flex items-center gap-2.5 text-[15.5px] font-bold leading-snug text-navy-deep">
+                <Flag code={country.code} className="h-[1.05rem]" />
+                {country.title}
+              </h4>
               <p className="mt-2.5 flex-1 text-[13.5px] leading-[1.7] text-ink-muted">
                 {country.body}
               </p>
@@ -202,9 +221,9 @@ function TaxDeskCard({
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </RevealItem>
   );
 }

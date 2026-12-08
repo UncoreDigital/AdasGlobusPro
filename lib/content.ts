@@ -790,7 +790,7 @@ export function getTaxDesk(region?: RegionCode | null) {
       ...taxDesk,
       heading: "U.S. Tax Preparation & Review",
       lead: "Review-ready federal, multi-state and specialist returns prepared in your U.S. tax software and checked by a second reviewer.",
-      countries: [taxDesk.countries[0], taxDesk.countries[1]],
+      countries: [taxDesk.countries[0]],
     };
   }
   if (region === "ca") {
@@ -798,7 +798,7 @@ export function getTaxDesk(region?: RegionCode | null) {
       ...taxDesk,
       heading: "Canadian Tax Preparation & Review",
       lead: "Review-ready T1, T2, T3, T5013 and GST/HST returns prepared in your Canadian tax software and checked to CRA requirements.",
-      countries: [taxDesk.countries[1], taxDesk.countries[0]],
+      countries: [taxDesk.countries[1]],
     };
   }
   return taxDesk;

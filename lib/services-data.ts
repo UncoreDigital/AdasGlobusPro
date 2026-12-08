@@ -475,6 +475,35 @@ const serviceRegionOverrides: Partial<Record<RegionCode, Record<string, Partial<
         "International information reporting: Forms 5471, 5472, 8865 and FBAR workpapers",
         "Estimated tax calculations, extension projections (Forms 4868 / 7004) and amended returns",
       ],
+      groups: [
+        {
+          name: "U.S. Income Tax Returns",
+          items: [
+            "C & S Corporations: Forms 1120 and 1120-S with Schedule K-1",
+            "Partnerships and LLCs: Form 1065 and partner Schedule K-1s",
+            "Individuals & Trusts: Forms 1040 and 1041 fiduciary filings",
+            "Non-profits & Foundations: Forms 990, 990-EZ, 990-N and 990-PF",
+            "Extension projections (Forms 4868 and 7004) and amended returns",
+            "IRS notice and examination support workpapers",
+          ],
+        },
+        {
+          name: "SALT, Information & Foreign Reporting",
+          items: [
+            "Multi-state income, franchise and apportionment returns",
+            "Economic nexus tracking and sales and use tax filings",
+            "Information returns: Forms 1099-NEC, 1099-MISC, W-2 and W-3",
+            "International reporting: Forms 5471, 5472 and 8865",
+            "FBAR (FinCEN Form 114) and Form 8938 schedules",
+            "Quarterly estimated tax and safe-harbour projections",
+          ],
+        },
+      ],
+      whoItsFor: [
+        "U.S. CPA practices turning away returns between January and April",
+        "Partners spending busy-season hours preparing instead of reviewing",
+        "Firms managing multi-state SALT, K-1 flow-through and international filing complexity",
+      ],
       meta: {
         title: "U.S. Tax Preparation Outsourcing for CPA Firms: Spectrum of Taxes",
         description:
@@ -484,6 +513,12 @@ const serviceRegionOverrides: Partial<Record<RegionCode, Record<string, Partial<
     "audit-excellence": {
       summary:
         "Working papers, substantive testing and control documentation prepared to U.S. GAAS, AICPA and PCAOB standards using your templates.",
+      intro: [
+        "Our audit support service is built for U.S. CPA firms working under constrained assurance capacity: qualified offshore professionals who execute audit procedures, compile working papers and support engagements to your firm's own methodology and documentation standards.",
+        "Audit support is the hardest offshore work to get right, because the deliverable is not a number but a file. A file that reaches the right conclusion with inadequate documentation fails peer review just as surely as one that reaches the wrong conclusion. Our professionals are trained on U.S. GAAS, U.S. GAAP, PCAOB standards and AICPA guidance, applied to your templates rather than to a generic house style.",
+        "Every engagement begins by learning your methodology: how you structure a file, how much documentation a testing conclusion carries, how exceptions are escalated, and what your reviewers expect to find where. That calibration happens during onboarding, not during the engagement.",
+        "ADAS Globus Pro does not issue opinions and is not a licensed CPA or audit firm. We prepare; your firm reviews, concludes and signs.",
+      ],
       meta: {
         title: "Audit Support Outsourcing for U.S. CPA Firms: Audit Excellence",
         description:
@@ -491,6 +526,40 @@ const serviceRegionOverrides: Partial<Record<RegionCode, Record<string, Partial<
       },
     },
     "dedicated-offshore-professionals": {
+      summary:
+        "A qualified accountant trained on U.S. GAAP and federal/state compliance, employed and supervised by us, working inside your systems.",
+      scope: [
+        "A dedicated professional matched to your U.S. platform stack and engagement requirements",
+        "Working hours aligned to your U.S. time zone (Eastern through Pacific) and filing calendar",
+        "Proficiency across QuickBooks, Xero, UltraTax CS, Drake, Lacerte, ProConnect and CCH Axcess",
+        "Structured reporting: daily timesheets and weekly task plans",
+        "Ongoing training on U.S. GAAP, federal and state tax law changes and platform releases",
+        "A trained backup professional briefed on your engagement",
+        "Engagement-manager oversight and internal review before delivery",
+        "Individually signed confidentiality agreements",
+      ],
+      groups: [
+        {
+          name: "Engagement Models",
+          items: [
+            "Part-time: set hours each week against an agreed scope, the commonest starting point",
+            "Full-time: a professional assigned exclusively to your firm",
+            "Seasonal: capacity that arrives in January and stands down in May",
+            "Dedicated team: a multi-grade bench for a permanent offshore function",
+          ],
+        },
+        {
+          name: "Roles We Place",
+          items: [
+            "Bookkeepers",
+            "Staff, Junior and Senior Accountants",
+            "Tax Preparers and Reviewers (U.S.)",
+            "AP / AR Specialists and Payroll Support",
+            "Audit Support",
+            "Accounting Managers and Controllers",
+          ],
+        },
+      ],
       meta: {
         title: "Dedicated Offshore Accounting Professionals for U.S. CPA Firms",
         description:
@@ -675,6 +744,28 @@ const serviceRegionOverrides: Partial<Record<RegionCode, Record<string, Partial<
         "A trained backup professional briefed on your engagement",
         "Engagement-manager oversight and internal review before delivery",
         "Individually signed confidentiality agreements",
+      ],
+      groups: [
+        {
+          name: "Engagement Models",
+          items: [
+            "Part-time: set hours each week against an agreed scope, the commonest starting point",
+            "Full-time: a professional assigned exclusively to your firm",
+            "Seasonal: capacity that arrives in February and stands down in May",
+            "Dedicated team: a multi-grade bench for a permanent offshore function",
+          ],
+        },
+        {
+          name: "Roles We Place",
+          items: [
+            "Bookkeepers",
+            "Staff, Junior and Senior Accountants",
+            "Tax Preparers and Reviewers (Canada)",
+            "AP / AR Specialists and Payroll Support",
+            "Assurance & Compilation Support",
+            "Accounting Managers and Controllers",
+          ],
+        },
       ],
       meta: {
         title: "Dedicated Offshore Accounting Professionals for Canadian CPA Firms",
