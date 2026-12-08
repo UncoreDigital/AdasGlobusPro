@@ -3,7 +3,7 @@ import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/Button";
 import { buildCta } from "@/lib/content";
 import { localizePath, type RegionCode } from "@/lib/regions";
-import { site } from "@/lib/site";
+import { phoneForRegion, site } from "@/lib/site";
 
 /**
  * The closing band. Defaults to the client's own "Let's Build Your Solution"
@@ -52,10 +52,19 @@ export default function CTA({
               {label}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button href={site.phoneHref} size="lg" variant="onDark">
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              {site.phone}
-            </Button>
+            {region ? (
+              <Button href={phoneForRegion(region).phoneHref} size="lg" variant="onDark">
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                {phoneForRegion(region).phone}
+              </Button>
+            ) : (
+              [phoneForRegion("us"), phoneForRegion("ca")].map((line) => (
+                <Button key={line.phoneHref} href={line.phoneHref} size="lg" variant="onDark">
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  {line.label}: {line.phone}
+                </Button>
+              ))
+            )}
           </div>
 
           <a

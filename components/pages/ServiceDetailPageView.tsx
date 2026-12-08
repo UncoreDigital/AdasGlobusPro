@@ -14,7 +14,7 @@ import {
   type RegionCode,
 } from "@/lib/regions";
 import { getService, getServices } from "@/lib/services-data";
-import { site } from "@/lib/site";
+import { phoneForRegion, site } from "@/lib/site";
 
 export function getServiceDetailMetadata(
   slug: string,
@@ -164,12 +164,18 @@ export default function ServiceDetailPageView({
                     Talk to us
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
-                  <a
-                    href={site.phoneHref}
-                    className="mt-3 flex h-12 w-full items-center justify-center rounded-lg border border-white/20 text-[14px] font-semibold text-white transition-colors hover:border-accent-light hover:text-accent-light"
-                  >
-                    {site.phone}
-                  </a>
+                  {(region
+                    ? [phoneForRegion(region)]
+                    : [phoneForRegion("us"), phoneForRegion("ca")]
+                  ).map((line) => (
+                    <a
+                      key={line.phoneHref}
+                      href={line.phoneHref}
+                      className="mt-3 flex h-12 w-full items-center justify-center rounded-lg border border-white/20 text-[14px] font-semibold text-white transition-colors hover:border-accent-light hover:text-accent-light"
+                    >
+                      {region ? line.phone : `${line.label}: ${line.phone}`}
+                    </a>
+                  ))}
                 </div>
               </Reveal>
 

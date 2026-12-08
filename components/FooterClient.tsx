@@ -6,7 +6,7 @@ import CountryCode from "@/components/CountryCode";
 import { useRegion } from "@/components/RegionSwitcher";
 import Logo from "@/components/brand/Logo";
 import { localizePath } from "@/lib/regions";
-import { footerNav, officesForRegion, site } from "@/lib/site";
+import { footerNav, officesForRegion, phoneForRegion, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const socials = [
@@ -15,17 +15,14 @@ const socials = [
   { name: "Instagram", href: site.social.instagram, Icon: Instagram },
 ];
 
-export default function FooterClient({
-  phone,
-  formattedPhone,
-}: {
-  phone: string;
-  formattedPhone: string;
-}) {
+export default function FooterClient({ overridePhone }: { overridePhone?: string | null }) {
   const { region, routeRegion } = useRegion();
   const hrefFor = (href: string) => localizePath(href, routeRegion);
   const orderedOffices = officesForRegion(routeRegion ?? region);
   const activeNorthAmericaCode = (routeRegion ?? region).toUpperCase();
+  const phoneLines = routeRegion
+    ? [phoneForRegion(routeRegion, overridePhone)]
+    : [phoneForRegion("us", overridePhone), phoneForRegion("ca")];
 
   return (
     <footer className="relative overflow-hidden bg-navy-deep text-white">
@@ -49,13 +46,23 @@ export default function FooterClient({
             </p>
 
             <div className="mt-7 space-y-2.5">
-              <a
-                href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                className="flex items-center gap-2.5 text-[14px] text-white/75 transition-colors hover:text-accent-light"
-              >
-                <Phone className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                {formattedPhone}
-              </a>
+              {phoneLines.map((line) => (
+                <a
+                  key={line.phoneHref}
+                  href={line.phoneHref}
+                  className="flex items-center gap-2.5 text-[14px] text-white/75 transition-colors hover:text-accent-light"
+                >
+                  <Phone className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <span>
+                    {phoneLines.length > 1 && (
+                      <span className="mr-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-accent-light">
+                        {line.label}
+                      </span>
+                    )}
+                    {line.phone}
+                  </span>
+                </a>
+              ))}
               <a
                 href={site.emailHref}
                 className="flex items-center gap-2.5 text-[14px] text-white/75 transition-colors hover:text-accent-light"

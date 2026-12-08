@@ -4,11 +4,13 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import Flag from "@/components/Flag";
 import { useRegion } from "@/components/RegionSwitcher";
 import { getRegion, regions } from "@/lib/regions";
-import { features, officeForRegion, site } from "@/lib/site";
+import { features, officeForRegion, phoneForRegion, site } from "@/lib/site";
 
-export default function TopBarClient({ phone }: { phone: string }) {
+export default function TopBarClient({ overridePhone }: { overridePhone?: string | null }) {
   const { region, routeRegion, setRegion } = useRegion();
-  const activeOffice = officeForRegion(routeRegion ?? region);
+  const activeRegion = routeRegion ?? region;
+  const activeOffice = officeForRegion(activeRegion);
+  const activePhone = phoneForRegion(activeRegion, overridePhone);
   const current = getRegion(region);
   const other = regions.find((r) => r.code !== region) ?? regions[1];
 
@@ -24,11 +26,11 @@ export default function TopBarClient({ phone }: { phone: string }) {
       <div className="container flex items-center justify-between gap-6">
         <div className="flex items-center gap-6">
           <a
-            href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+            href={activePhone.phoneHref}
             className="flex items-center gap-2 text-[12.5px] text-white/75 transition-colors hover:text-accent-light"
           >
             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-            {phone}
+            {activePhone.phone}
           </a>
           <a
             href={site.emailHref}

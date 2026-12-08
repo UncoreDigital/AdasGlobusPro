@@ -15,7 +15,7 @@ import Workflow from "@/components/sections/Workflow";
 import { homeCta } from "@/lib/content";
 import { regionAlternates, schemaAreaServed, type RegionCode } from "@/lib/regions";
 import { figure, getSettings, splitFigure } from "@/lib/settings";
-import { offices, site } from "@/lib/site";
+import { offices, phoneForRegion, phonesByRegion, site } from "@/lib/site";
 
 export function getHomeMetadata(region?: RegionCode | null): Metadata {
   if (region === "us") {
@@ -87,7 +87,9 @@ export default async function HomePageView({ region }: { region?: RegionCode | n
             logo: `${site.url}${site.logo}`,
             image: `${site.url}${site.ogImage}`,
             email: site.email,
-            telephone: site.phone,
+            telephone: region
+              ? phoneForRegion(region).phone
+              : [phonesByRegion.us.phone, phonesByRegion.ca.phone],
             foundingDate: String(site.founded),
             slogan: site.tagline,
             sameAs: Object.values(site.social),

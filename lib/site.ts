@@ -152,17 +152,18 @@ export const site = {
   emailHref: "mailto:info@adasglobuspro.com",
 
   /*
-    The U.S. line, primary on this site and serving Canada too (+1).
+    Primary U.S. line (fallback when no regional context applies; see
+    `phonesByRegion` and `phoneForRegion` below for the U.S./Canada split).
 
-    Changed on 24 October 2026 when the client updated their U.S. number;
-    the old line was +1 (307) 533-0018.
+    Updated with the bifurcated U.S. (+1 307 533-5595) and Canadian
+    (+1 647 848-6306) direct lines.
 
-    NOTE: the admin's Settings > phone overrides this in the top bar, the
-    footer and the contact page (see lib/settings.ts). That value lives in
-    Supabase, so it has to be changed there as well.
+    NOTE: the admin's Settings > phone can override the U.S./default phone
+    number in the top bar, the footer and the contact page (see lib/settings.ts),
+    while the Canadian line always resolves to +1 (647) 848-6306.
   */
-  phone: "+1 (307) 241-5595",
-  phoneHref: "tel:+13072415595",
+  phone: "+1 (307) 533-5595",
+  phoneHref: "tel:+13075335595",
 
   /*
     WhatsApp stays on the old line, +1 (307) 533-0018. The new number above is
@@ -206,9 +207,8 @@ export const site = {
  * Locations shown on the site: the footer, /about, /contact and the
  * Organization structured data all render from this list.
  *
- * Changed on the client's 24 October instructions:
- *   · A Canadian office, in Edmonton. It has no phone of its own; the +1 U.S.
- *     line serves Canada too.
+ *   · A U.S. office in Sheridan, Wyoming (+1 307 533-5595) and a Canadian
+ *     office in Edmonton, Alberta (+1 647 848-6306), bifurcated per market.
  *   · No Indian phone numbers anywhere. `phone` is optional for that reason,
  *     and every renderer skips the line when it is absent.
  *   · The two Ahmedabad centres are "Delivery Centre I" (Bodakdev) and
@@ -250,6 +250,49 @@ export type Office = {
   primary: boolean;
 };
 
+export const phonesByRegion: Record<
+  RegionCode,
+  { label: string; phone: string; phoneHref: string }
+> = {
+  us: {
+    label: "U.S.",
+    phone: "+1 (307) 533-5595",
+    phoneHref: "tel:+13075335595",
+  },
+  ca: {
+    label: "Canada",
+    phone: "+1 (647) 848-6306",
+    phoneHref: "tel:+16478486306",
+  },
+};
+
+/** Formats a display phone string into a `tel:` URI. */
+export function toTelHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+/**
+ * Returns the telephone line for the selected country (keeping any non-empty
+ * admin override for U.S./default views without stomping Canada's direct line).
+ */
+export function phoneForRegion(
+  region?: RegionCode | null,
+  overridePhone?: string | null
+): { label: string; phone: string; phoneHref: string } {
+  if (region === "ca") {
+    return phonesByRegion.ca;
+  }
+  const trimmed = overridePhone?.trim();
+  if (trimmed) {
+    return {
+      label: phonesByRegion.us.label,
+      phone: trimmed,
+      phoneHref: toTelHref(trimmed),
+    };
+  }
+  return phonesByRegion.us;
+}
+
 export const offices: Office[] = [
   {
     id: "us-sheridan",
@@ -261,8 +304,8 @@ export const offices: Office[] = [
     /* Written the way U.S. addresses are, per the client's 17 October
        document: the "Ste 66976" suite number removed, state abbreviated. */
     address: "30 N Gould St, Sheridan, WY 82801",
-    phone: "+1 (307) 241-5595",
-    phoneHref: "tel:+13072415595",
+    phone: "+1 (307) 533-5595",
+    phoneHref: "tel:+13075335595",
     /* Wyoming is Mountain Time, so this is America/Denver and not the
        America/Chicago the Austin address carried. TopBar reads `timezone` to
        render the live U.S. clock, so a stale zone here shows the wrong hour. */
@@ -280,6 +323,8 @@ export const offices: Office[] = [
     /* The client's address, with a comma after the city to match the
        U.S. card beside it. */
     address: "9622 42 Ave NW, Edmonton, AB T6E 5Y4",
+    phone: "+1 (647) 848-6306",
+    phoneHref: "tel:+16478486306",
     timezone: "America/Edmonton",
     tzLabel: "MT",
     primary: false,

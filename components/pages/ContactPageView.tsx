@@ -12,7 +12,7 @@ import {
   type RegionCode,
 } from "@/lib/regions";
 import { bookingPageExists, bookingUrl, getSettings } from "@/lib/settings";
-import { offices, officesForRegion, site } from "@/lib/site";
+import { offices, officesForRegion, phoneForRegion, site } from "@/lib/site";
 
 export function getContactMetadata(region?: RegionCode | null): Metadata {
   const title =
@@ -32,7 +32,9 @@ export function getContactMetadata(region?: RegionCode | null): Metadata {
 
 export default async function ContactPageView({ region }: { region?: RegionCode | null }) {
   const settings = await getSettings();
-  const phone = settings.phone ?? site.phone;
+  const phoneLines = region
+    ? [phoneForRegion(region, settings.phone)]
+    : [phoneForRegion("us", settings.phone), phoneForRegion("ca")];
   const northAmericanOffices = officesForRegion(region).filter((office) => office.code !== "IN");
   const deliveryCentres = offices.filter((office) => office.code === "IN");
   const canonicalUrl = `${site.url}${localizePath("/contact", region)}`;
@@ -96,17 +98,26 @@ export default async function ContactPageView({ region }: { region?: RegionCode 
                       {site.email}
                     </a>
                   </li>
-                  <li>
-                    <a
-                      href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                      className="group flex items-center gap-3.5 text-[14.5px] font-medium text-navy-deep transition-colors hover:text-brand"
-                    >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-brand shadow-soft">
-                        <Phone className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      {phone}
-                    </a>
-                  </li>
+                  {phoneLines.map((line) => (
+                    <li key={line.phoneHref}>
+                      <a
+                        href={line.phoneHref}
+                        className="group flex items-center gap-3.5 text-[14.5px] font-medium text-navy-deep transition-colors hover:text-brand"
+                      >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-brand shadow-soft">
+                          <Phone className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span>
+                          {phoneLines.length > 1 && (
+                            <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+                              {line.label}
+                            </span>
+                          )}
+                          {line.phone}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
                   <li>
                     <a
                       href={site.whatsapp}
@@ -191,14 +202,14 @@ export default async function ContactPageView({ region }: { region?: RegionCode 
             "@id": `${site.url}/#organization`,
             "@type": "Organization",
             name: site.name,
-            contactPoint: {
+            contactPoint: phoneLines.map((line, i) => ({
               "@type": "ContactPoint",
-              telephone: phone,
+              telephone: line.phone,
               email: site.email,
               contactType: "sales",
-              areaServed: region === "ca" ? ["CA"] : region === "us" ? ["US"] : ["US", "CA"],
+              areaServed: region ? (region === "ca" ? ["CA"] : ["US"]) : i === 0 ? ["US"] : ["CA"],
               availableLanguage: "English",
-            },
+            })),
           },
         }}
       />

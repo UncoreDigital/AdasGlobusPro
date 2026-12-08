@@ -17,7 +17,7 @@ import {
   stripRegionFromPath,
   type RegionCode,
 } from "@/lib/regions";
-import { features, navItems, site, type NavItem } from "@/lib/site";
+import { features, navItems, phoneForRegion, site, type NavItem } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /**
@@ -41,6 +41,7 @@ export default function Header() {
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { region, routeRegion, setRegion, discovered, markDiscovered, detected } = useRegion();
   const switcher = features.regionSwitcher;
+  const activePhone = phoneForRegion(routeRegion ?? region);
 
   /* Keep links inside `/us/...` or `/ca/...` whenever a country route is active. */
   const hrefFor = (href: string) => localizePath(href, routeRegion);
@@ -220,11 +221,11 @@ export default function Header() {
 
           <div className="flex items-center gap-2">
             <a
-              href={site.phoneHref}
+              href={activePhone.phoneHref}
               className="hidden items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-[14px] font-semibold text-navy-deep transition-colors hover:text-brand 2xl:flex"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
-              {site.phone}
+              {activePhone.phone}
             </a>
 
             {/* Country switch. Full-size from lg; beside the menu button below
@@ -278,6 +279,7 @@ export default function Header() {
         region={region}
         onRegionChange={setRegion}
         linksFor={linksFor}
+        phone={activePhone}
       />
     </>
   );
@@ -329,6 +331,7 @@ function MobileDrawer({
   region,
   onRegionChange,
   linksFor,
+  phone,
 }: {
   open: boolean;
   onClose: () => void;
@@ -337,6 +340,7 @@ function MobileDrawer({
   region: RegionCode;
   onRegionChange: (code: RegionCode) => void;
   linksFor: (item: NavItem) => NavItem["dropdown"];
+  phone: { phone: string; phoneHref: string };
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -456,11 +460,11 @@ function MobileDrawer({
                 Talk to Us
               </Button>
               <a
-                href={site.phoneHref}
+                href={phone.phoneHref}
                 className="flex items-center justify-center gap-2 text-[14px] font-semibold text-navy-deep"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
-                {site.phone}
+                {phone.phone}
               </a>
             </div>
           </motion.div>
