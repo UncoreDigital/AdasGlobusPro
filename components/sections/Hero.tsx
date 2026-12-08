@@ -3,21 +3,17 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
-import Flag from "@/components/Flag";
 import { useRegion } from "@/components/RegionSwitcher";
 import { Button } from "@/components/ui/Button";
 import { getHeroContent } from "@/lib/content";
 import { EASE, fadeUp, stagger } from "@/lib/motion";
-import { localizePath, regions, type RegionCode } from "@/lib/regions";
-import { cn } from "@/lib/utils";
+import { localizePath, type RegionCode } from "@/lib/regions";
 
 /**
  * Homepage hero.
  *
- * Adapts headline, subhead, proof-card bullets, and CTAs for `/us`, `/ca`, or
- * the unprefixed North American entry, and provides an inline practice selector
- * right in the proof card so visitors can route between U.S. and Canada from
- * the main page as well as the header.
+ * Adapts headline, lead copy, proof-card bullets, and CTAs for `/us`, `/ca`, or
+ * the unprefixed North American entry.
  */
 export default function Hero({
   clients,
@@ -28,7 +24,7 @@ export default function Hero({
   accuracy: string;
   region?: RegionCode | null;
 }) {
-  const { routeRegion, setRegion } = useRegion();
+  const { routeRegion } = useRegion();
   const activeRegion = region ?? routeRegion;
   const content = getHeroContent(activeRegion);
   const contactHref = localizePath("/contact", activeRegion);
@@ -91,20 +87,9 @@ export default function Hero({
       <div className="container relative">
         <div className="grid items-center gap-12 py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-28 short:py-16">
           <motion.div initial="hidden" animate="show" variants={stagger}>
-            <motion.span
-              variants={fadeUp}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[12px] font-semibold text-white/85 backdrop-blur"
-            >
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-mint opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-mint" />
-              </span>
-              {content.subhead}
-            </motion.span>
-
             <motion.h1
               variants={fadeUp}
-              className="mt-6 text-[2.1rem] font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-[3.4rem]"
+              className="text-[2.1rem] font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-[3.4rem]"
             >
               {content.headline}
               <br className="hidden sm:block" />{" "}
@@ -138,7 +123,7 @@ export default function Hero({
             </motion.ul>
           </motion.div>
 
-          {/* Proof cluster. Market switch + live figures + delivery commitments. */}
+          {/* Proof cluster. Live figures + delivery commitments. */}
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -146,38 +131,6 @@ export default function Hero({
             className="relative lg:pl-6"
           >
             <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 backdrop-blur-md sm:p-8">
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">
-                  Practice focus
-                </span>
-                <div
-                  role="group"
-                  aria-label="Choose country practice"
-                  className="inline-flex rounded-full border border-white/15 bg-navy-deep/60 p-1"
-                >
-                  {regions.map((item) => {
-                    const active = activeRegion === item.code;
-                    return (
-                      <button
-                        key={item.code}
-                        type="button"
-                        onClick={() => setRegion(item.code)}
-                        aria-pressed={active}
-                        className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold transition-all",
-                          active
-                            ? "bg-white text-navy-deep shadow-soft"
-                            : "text-white/75 hover:text-white"
-                        )}
-                      >
-                        <Flag code={item.iso} className="h-3 shadow-none" />
-                        {item.short}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               <div className="grid grid-cols-2 gap-6">
                 <Figure value={clients} label="CPA, accounting and tax firms served" />
                 <Figure value={accuracy} label="Accuracy & on-time reporting commitment" />
