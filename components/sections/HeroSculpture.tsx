@@ -18,6 +18,8 @@ const COLUMNS: readonly [number, number, number, number][] = [
   [4, 0, 5, 2],
 ];
 
+const GIFT_KEYS = new Set(["0-4-1", "2-2-3", "4-2-3"]);
+
 const SLABS: readonly [number, number, number, string][] = [
   [0.9, 0.2, 6.6, "0s"],
   [3.5, -1.1, 8.4, "-2.4s"],
@@ -40,15 +42,23 @@ type FaceSet = {
   ft: string;
 };
 
+type GiftRibbonSet = {
+  topX: string;
+  topY: string;
+  sideR: string;
+  sideL: string;
+  bowCx: number;
+  bowCy: number;
+};
+
 type BlockItem = {
   key: string;
   extra: boolean;
+  gift: boolean;
   delay: string;
   faces: FaceSet;
+  ribbons?: GiftRibbonSet;
 };
-
-const cssVars = (vars: Record<string, string | number>): CSSProperties =>
-  vars as unknown as CSSProperties;
 
 type SlabItem = {
   key: string;
@@ -56,8 +66,23 @@ type SlabItem = {
   faces: FaceSet;
 };
 
+const cssVars = (vars: Record<string, string | number>): CSSProperties =>
+  vars as unknown as CSSProperties;
+
 function project(x: number, y: number, z: number): [number, number] {
   return [(x - y) * HALF_W, (x + y) * HALF_D - z * BLOCK_H];
+}
+
+function buildStarPath(cx: number, cy: number, outerR: number, innerR: number, points = 4) {
+  const coords: string[] = [];
+  for (let i = 0; i < points * 2; i += 1) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (i * Math.PI) / points - Math.PI / 2;
+    const px = cx + Math.cos(angle) * r;
+    const py = cy + Math.sin(angle) * r;
+    coords.push(`${i === 0 ? "M" : "L"}${px.toFixed(1)},${py.toFixed(1)}`);
+  }
+  return `${coords.join(" ")} Z`;
 }
 
 function buildSculptureGeometry() {
@@ -98,6 +123,41 @@ function buildSculptureGeometry() {
     };
   };
 
+  const giftRibbons = (x: number, y: number, z: number): GiftRibbonSet => {
+    const r0 = 0.42;
+    const r1 = 0.58;
+    const z1 = z + 1;
+    const [bowCx, bowCy] = project(x + 0.5, y + 0.5, z1);
+    return {
+      topX: points([
+        [x, y + r0, z1],
+        [x + 1, y + r0, z1],
+        [x + 1, y + r1, z1],
+        [x, y + r1, z1],
+      ]),
+      topY: points([
+        [x + r0, y, z1],
+        [x + r1, y, z1],
+        [x + r1, y + 1, z1],
+        [x + r0, y + 1, z1],
+      ]),
+      sideR: points([
+        [x + 1, y + r0, z1],
+        [x + 1, y + r1, z1],
+        [x + 1, y + r1, z],
+        [x + 1, y + r0, z],
+      ]),
+      sideL: points([
+        [x + r0, y + 1, z1],
+        [x + r1, y + 1, z1],
+        [x + r1, y + 1, z],
+        [x + r0, y + 1, z],
+      ]),
+      bowCx,
+      bowCy,
+    };
+  };
+
   const rawBlocks: { gx: number; gy: number; z: number; k: number; extra: boolean; step: number }[] =
     [];
   for (const [gx, gy, base, extra] of COLUMNS) {
@@ -108,12 +168,18 @@ function buildSculptureGeometry() {
   }
   rawBlocks.sort((a, b) => a.gx + a.gy - (b.gx + b.gy) || a.z - b.z);
 
-  const blocks: BlockItem[] = rawBlocks.map(({ gx, gy, z, k, extra, step }) => ({
-    key: `${gx}-${gy}-${z}`,
-    extra,
-    delay: extra ? `${(k * 0.28 + step * 0.14).toFixed(2)}s` : `${260 + k * 90 + z * 70}ms`,
-    faces: box(gx, gy, z, 1, 1, 1),
-  }));
+  const blocks: BlockItem[] = rawBlocks.map(({ gx, gy, z, k, extra, step }) => {
+    const key = `${gx}-${gy}-${z}`;
+    const gift = GIFT_KEYS.has(key);
+    return {
+      key,
+      extra,
+      gift,
+      delay: extra ? `${(k * 0.28 + step * 0.14).toFixed(2)}s` : `${260 + k * 90 + z * 70}ms`,
+      faces: box(gx, gy, z, 1, 1, 1),
+      ribbons: gift ? giftRibbons(gx, gy, z) : undefined,
+    };
+  });
 
   const floorLines: { key: string; x1: string; y1: string; x2: string; y2: string }[] = [];
   for (let i = 0; i <= 5; i += 1) {
@@ -145,6 +211,17 @@ function buildSculptureGeometry() {
     faces: box(x, y, z, 0.9, 0.9, 0.18),
   }));
 
+  // Peak star floating gently above the tallest column ([4, 0, 7])
+  const [starX, starY] = project(4.5, 0.5, 8.05);
+  seen.push([starX - 24, starY - 24], [starX + 24, starY + 24]);
+
+  const sparkles = [
+    { key: "sp-1", pos: project(2.4, -0.4, 6.2), r: 6.5, delay: "0s" },
+    { key: "sp-2", pos: project(5.2, 1.3, 6.9), r: 5.5, delay: "0.9s" },
+    { key: "sp-3", pos: project(0.3, 1.8, 5.1), r: 5.0, delay: "1.6s" },
+    { key: "sp-4", pos: project(3.8, -1.2, 7.6), r: 4.5, delay: "0.45s" },
+  ];
+
   const [gx0, gy0] = project(2.5, 2.5, 0);
   const xs = seen.map(([x]) => x);
   const ys = seen.map(([, y]) => y);
@@ -158,6 +235,9 @@ function buildSculptureGeometry() {
     blocks,
     floorLines,
     slabs,
+    starX,
+    starY,
+    sparkles,
     gx0: Number(gx0.toFixed(1)),
     gy0: Number(gy0.toFixed(1)),
     viewBox: `${minX} ${minY} ${width} ${height}`,
@@ -165,10 +245,8 @@ function buildSculptureGeometry() {
 }
 
 /**
- * Isometric glass columns rising left to right.
- *
- * Blue blocks represent a firm's year-round team; teal blocks represent
- * seasonal capacity that cascades onto the top, holds, and lifts away.
+ * Isometric glass columns rising left to right with festive gift-wrapped
+ * seasonal cubes and a floating golden star above the peak.
  */
 export default function HeroSculpture() {
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -253,6 +331,23 @@ export default function HeroSculpture() {
             <stop offset="0" stopColor="#2EB2B3" />
             <stop offset="1" stopColor="#138A91" />
           </linearGradient>
+          <linearGradient id="hs-rl" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FDA4AF" />
+            <stop offset="1" stopColor="#E11D48" />
+          </linearGradient>
+          <linearGradient id="hs-rr" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#E11D48" />
+            <stop offset="1" stopColor="#9F1239" />
+          </linearGradient>
+          <linearGradient id="hs-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#FEF08A" />
+            <stop offset="55%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#D97706" />
+          </linearGradient>
+          <radialGradient id="hs-star-glow">
+            <stop offset="0" stopColor="#FBBF24" stopOpacity="0.42" />
+            <stop offset="1" stopColor="#FBBF24" stopOpacity="0" />
+          </radialGradient>
           <radialGradient id="hs-glow">
             <stop offset="0" stopColor="#00A3A3" stopOpacity="0.22" />
             <stop offset="1" stopColor="#00A3A3" stopOpacity="0" />
@@ -295,12 +390,49 @@ export default function HeroSculpture() {
         {geometry.blocks.map((block) => (
           <g
             key={block.key}
-            className={block.extra ? "cube cube--extra" : "cube cube--base"}
+            className={
+              block.gift
+                ? "cube cube--extra cube--gift"
+                : block.extra
+                  ? "cube cube--extra"
+                  : "cube cube--base"
+            }
             style={cssVars(block.extra ? { "--s": block.delay } : { "--d": block.delay })}
           >
             <polygon className="fl" points={block.faces.fl} />
             <polygon className="fr" points={block.faces.fr} />
             <polygon className="ft" points={block.faces.ft} />
+
+            {block.ribbons && (
+              <>
+                <polygon className="gift-ribbon" points={block.ribbons.topX} />
+                <polygon className="gift-ribbon" points={block.ribbons.topY} />
+                <polygon className="gift-ribbon" points={block.ribbons.sideR} />
+                <polygon className="gift-ribbon" points={block.ribbons.sideL} />
+                <ellipse
+                  className="gift-bow"
+                  cx={block.ribbons.bowCx - 4.5}
+                  cy={block.ribbons.bowCy - 2.5}
+                  rx="4.2"
+                  ry="2.4"
+                  transform={`rotate(-22 ${block.ribbons.bowCx - 4.5} ${block.ribbons.bowCy - 2.5})`}
+                />
+                <ellipse
+                  className="gift-bow"
+                  cx={block.ribbons.bowCx + 4.5}
+                  cy={block.ribbons.bowCy - 2.5}
+                  rx="4.2"
+                  ry="2.4"
+                  transform={`rotate(22 ${block.ribbons.bowCx + 4.5} ${block.ribbons.bowCy - 2.5})`}
+                />
+                <circle
+                  className="gift-bow"
+                  cx={block.ribbons.bowCx}
+                  cy={block.ribbons.bowCy - 1.2}
+                  r="2.1"
+                />
+              </>
+            )}
           </g>
         ))}
 
@@ -314,6 +446,29 @@ export default function HeroSculpture() {
             <polygon className="fr" points={slab.faces.fr} />
             <polygon className="ft" points={slab.faces.ft} />
           </g>
+        ))}
+
+        {/* Golden peak star above the tallest column */}
+        <g className="holiday-star">
+          <circle cx={geometry.starX} cy={geometry.starY} r="28" fill="url(#hs-star-glow)" />
+          <path
+            d={buildStarPath(geometry.starX, geometry.starY, 17, 5.2, 4)}
+            fill="url(#hs-gold)"
+            stroke="#FFFFFF"
+            strokeWidth="1"
+            strokeLinejoin="round"
+          />
+          <circle cx={geometry.starX} cy={geometry.starY} r="2.6" fill="#FFFFFF" opacity="0.9" />
+        </g>
+
+        {/* Subtle twinkling holiday starlight accents */}
+        {geometry.sparkles.map((sp) => (
+          <path
+            key={sp.key}
+            d={buildStarPath(sp.pos[0], sp.pos[1], sp.r, sp.r * 0.28, 4)}
+            className="holiday-sparkle"
+            style={{ animationDelay: sp.delay }}
+          />
         ))}
       </svg>
     </div>
