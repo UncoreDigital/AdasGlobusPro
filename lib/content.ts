@@ -796,18 +796,34 @@ export function getTaxDesk(region?: RegionCode | null) {
    --------------------------------------------------------------------------- */
 
 export const costAdvantage = {
-  eyebrow: "The Cost Case",
-  heading: "Potentially 60%+ Below the Cost of a Full-Time Hire",
-  body: "Depending on the role and the engagement, an ADAS Globus Pro professional typically costs well under half of an equivalent full-time hire, and the comparison is not just salary.",
+  eyebrow: "What it costs",
+  stat: "60%+",
+  lede: "Potential saving compared with the full cost of a local hire.",
+  body: "The exact figure depends on the role, seniority and how you engage us. We'll work it out for your role on the first call.",
+  heading: "Costs you no longer carry",
   avoided: [
-    { item: "Benefits and payroll taxes", note: "Health cover, 401(k) or RRSP match, FICA, CPP and EI" },
-    { item: "Recruiting cost", note: "Agency fees, job boards, partner time spent interviewing" },
-    { item: "Onboarding and ramp", note: "Weeks of salary before the first billable return" },
-    { item: "Software seats and workspace", note: "Licences, desk, equipment, IT support" },
-    { item: "The risk of a bad hire", note: "Severance, rehiring, and the season it costs you" },
+    {
+      item: "Benefits and payroll taxes",
+      note: "Health cover, 401(k) or RRSP match, FICA, CPP and EI",
+    },
+    {
+      item: "Recruiting",
+      note: "Agency fees, job boards and hours spent interviewing",
+    },
+    {
+      item: "Onboarding",
+      note: "Weeks of salary before someone is productive",
+    },
+    {
+      item: "Software and workspace",
+      note: "Software seats, desks, equipment and IT",
+    },
+    {
+      item: "A bad hire",
+      note: "Severance, rehiring and a lost season",
+    },
   ],
-  footnote:
-    "Actual saving depends on role, seniority and engagement model. We will put a specific number against your specific role on the call, not a brochure figure.",
+  ctaLabel: "Get a quote for your role",
 };
 
 export function getCostAdvantageContent(region?: RegionCode | null) {
@@ -815,7 +831,7 @@ export function getCostAdvantageContent(region?: RegionCode | null) {
     return {
       ...costAdvantage,
       avoided: [
-        { item: "Benefits and payroll taxes", note: "Health cover, 401(k) match, FICA, FUTA and SUTA" },
+        { item: "Benefits and payroll taxes", note: "Health cover, 401(k) match, FICA" },
         ...costAdvantage.avoided.slice(1),
       ],
     };
@@ -824,7 +840,10 @@ export function getCostAdvantageContent(region?: RegionCode | null) {
     return {
       ...costAdvantage,
       avoided: [
-        { item: "Benefits and payroll taxes", note: "Extended health, RRSP match, CPP, EI and provincial payroll taxes" },
+        {
+          item: "Benefits and payroll taxes",
+          note: "Health and dental, RRSP match, CPP and EI",
+        },
         ...costAdvantage.avoided.slice(1),
       ],
     };
