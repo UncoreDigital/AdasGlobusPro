@@ -24,7 +24,7 @@ export default function FreeTrial({ region }: { region?: RegionCode | null }) {
         <Reveal>
           <div className="relative overflow-hidden rounded-2xl border border-accent/30 bg-slate-50 p-8 sm:p-12">
             <div
-              className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full opacity-20 blur-[80px]"
+              className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 transform-gpu rounded-full opacity-20 blur-[80px]"
               style={{ backgroundImage: "var(--gradient-accent)" }}
               aria-hidden="true"
             />

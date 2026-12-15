@@ -14,10 +14,10 @@ import type { Transition, Variants } from "framer-motion";
  */
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
-export const transition: Transition = { duration: 0.6, ease: EASE };
+export const transition: Transition = { duration: 0.52, ease: EASE };
 
-/** Distance a revealing element travels. 24px: visible, never janky. */
-const DISTANCE = 24;
+/** Distance a revealing element travels. 18px: crisp, responsive, never laggy. */
+const DISTANCE = 18;
 
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: DISTANCE },
@@ -86,10 +86,10 @@ export const staggerFast: Variants = {
  * the element's top edge crosses 12% above the fold, which behaves the same for
  * a short card and cannot be starved by a tall one.
  */
-export const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
+export const viewport = { once: true, margin: "0px 0px -4% 0px" } as const;
 
 /** Earlier trigger, for sections that should be settled before they are read. */
-export const viewportTall = { once: true, margin: "0px 0px -4% 0px" } as const;
+export const viewportTall = { once: true, margin: "0px 0px 40px 0px" } as const;
 
 /** Card hover lift, shared by service, industry and post cards. */
 export const hoverLift = {

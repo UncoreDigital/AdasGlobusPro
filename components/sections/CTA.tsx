@@ -33,7 +33,7 @@ export default function CTA({
       <div className="absolute inset-0 bg-navy-deep/70" aria-hidden="true" />
       <div className="absolute inset-0 bg-grid opacity-40" aria-hidden="true" />
       <div
-        className="pointer-events-none absolute -right-20 -top-24 h-[28rem] w-[28rem] rounded-full opacity-30 blur-[110px]"
+        className="pointer-events-none absolute -right-20 -top-24 h-[28rem] w-[28rem] transform-gpu rounded-full opacity-30 blur-[110px]"
         style={{ backgroundImage: "var(--gradient-accent)" }}
         aria-hidden="true"
       />

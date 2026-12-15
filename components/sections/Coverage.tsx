@@ -31,7 +31,7 @@ export default function Coverage({
     <section className="section relative overflow-hidden bg-navy-deep">
       <div className="absolute inset-0 bg-grid opacity-[0.35]" aria-hidden="true" />
       <div
-        className="pointer-events-none absolute left-1/2 top-0 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/3 rounded-full opacity-25 blur-[130px]"
+        className="pointer-events-none absolute left-1/2 top-0 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/3 transform-gpu rounded-full opacity-25 blur-[130px]"
         style={{ backgroundImage: "var(--gradient-brand)" }}
         aria-hidden="true"
       />

@@ -11,7 +11,7 @@ export default function WhyUs({ region }: { region?: RegionCode | null }) {
     <section className="section relative overflow-hidden bg-navy-deep">
       <div className="absolute inset-0 bg-grid opacity-40" aria-hidden="true" />
       <div
-        className="pointer-events-none absolute -left-32 top-1/4 h-[26rem] w-[26rem] rounded-full opacity-20 blur-[110px]"
+        className="pointer-events-none absolute -left-32 top-1/4 h-[26rem] w-[26rem] transform-gpu rounded-full opacity-20 blur-[110px]"
         style={{ backgroundImage: "var(--gradient-brand)" }}
         aria-hidden="true"
       />

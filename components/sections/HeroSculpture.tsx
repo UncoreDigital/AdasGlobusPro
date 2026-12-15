@@ -272,24 +272,42 @@ export default function HeroSculpture() {
       return () => io?.disconnect();
     }
 
-    const onMove = (e: PointerEvent) => {
+    let moveRaf = 0;
+    let latestX = 0;
+    let latestY = 0;
+
+    const applyTilt = () => {
+      moveRaf = 0;
       const r = heroBox.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - 0.5;
-      const ny = (e.clientY - r.top) / r.height - 0.5;
+      const nx = (latestX - r.left) / r.width - 0.5;
+      const ny = (latestY - r.top) / r.height - 0.5;
       svg.style.setProperty("--ry", `${(nx * 6).toFixed(2)}deg`);
       svg.style.setProperty("--rx", `${(-ny * 4).toFixed(2)}deg`);
     };
 
+    const onMove = (e: PointerEvent) => {
+      latestX = e.clientX;
+      latestY = e.clientY;
+      if (!moveRaf) {
+        moveRaf = requestAnimationFrame(applyTilt);
+      }
+    };
+
     const onLeave = () => {
+      if (moveRaf) {
+        cancelAnimationFrame(moveRaf);
+        moveRaf = 0;
+      }
       svg.style.setProperty("--ry", "0deg");
       svg.style.setProperty("--rx", "0deg");
     };
 
-    heroBox.addEventListener("pointermove", onMove);
-    heroBox.addEventListener("pointerleave", onLeave);
+    heroBox.addEventListener("pointermove", onMove, { passive: true });
+    heroBox.addEventListener("pointerleave", onLeave, { passive: true });
 
     return () => {
       io?.disconnect();
+      if (moveRaf) cancelAnimationFrame(moveRaf);
       heroBox.removeEventListener("pointermove", onMove);
       heroBox.removeEventListener("pointerleave", onLeave);
     };
