@@ -65,7 +65,12 @@ export default function FreeTrial({ region }: { region?: RegionCode | null }) {
                 <p className="mt-5 font-display text-3xl font-extrabold leading-tight text-gradient-accent">
                   {freeTrial.subheading}
                 </p>
-                <Button href={localizePath(freeTrial.cta.href, region)} size="lg" className="mt-6 w-full">
+                <Button
+                  href={localizePath(freeTrial.cta.href, region)}
+                  variant="teal"
+                  size="lg"
+                  className="mt-6 w-full"
+                >
                   {freeTrial.cta.label}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>

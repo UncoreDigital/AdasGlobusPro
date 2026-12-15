@@ -20,6 +20,7 @@ const base =
 
 const variants = {
   accent: "text-navy-deep shadow-accent hover:shadow-lift hover:-translate-y-0.5 [background-image:var(--gradient-accent-x)] hover:[background-image:var(--gradient-accent-x-hover)]",
+  teal: "rounded-full bg-teal text-white shadow-soft hover:bg-teal-deep hover:shadow-card hover:-translate-y-0.5",
   brand:
     "bg-brand text-white shadow-brand hover:bg-brand-dark hover:shadow-lift hover:-translate-y-0.5",
   navy: "bg-navy-deep text-white hover:bg-navy hover:-translate-y-0.5 hover:shadow-lift",

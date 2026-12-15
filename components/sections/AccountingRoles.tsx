@@ -91,7 +91,7 @@ export default function AccountingRoles({
 
         {showCta && (
           <Reveal className="mt-10 flex justify-center">
-            <Button href={localizePath("/contact", region)} size="lg">
+            <Button href={localizePath("/contact", region)} variant="teal" size="lg">
               Tell us which role you need
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
