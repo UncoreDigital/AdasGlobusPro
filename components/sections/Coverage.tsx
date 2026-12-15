@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CheckCircle2, MessageSquare, Moon, Send } from "lucide-react";
 import CountUp from "@/components/CountUp";
 import Reveal, { RevealGroup, RevealItem } from "@/components/Reveal";
 import { getCoverageContent } from "@/lib/content";
@@ -10,6 +10,8 @@ import { EASE } from "@/lib/motion";
 import type { RegionCode } from "@/lib/regions";
 import { timeZonesForRegion } from "@/lib/site";
 import { cn } from "@/lib/utils";
+
+const CYCLE_ICONS = [Send, Moon, CheckCircle2, MessageSquare] as const;
 
 export default function Coverage({
   clients,
@@ -49,45 +51,62 @@ export default function Coverage({
         </div>
 
         {/* The overnight cycle */}
-        <div className="relative mt-16">
+        <div className="relative mt-14">
+          {/* Continuous timeline rail behind step nodes on desktop */}
           <div
-            className="absolute left-[12.5%] right-[12.5%] top-9 hidden h-px lg:block"
+            className="pointer-events-none absolute left-[2.5rem] right-[2.5rem] top-[1.375rem] hidden h-px lg:block"
             style={{
               backgroundImage:
-                "linear-gradient(90deg, hsl(var(--sky) / 0.4), hsl(var(--accent) / 0.5), hsl(var(--sky) / 0.4))",
+                "linear-gradient(90deg, hsl(var(--sky) / 0.35) 0%, hsl(var(--accent) / 0.65) 50%, hsl(var(--emerald-mint) / 0.55) 100%)",
             }}
             aria-hidden="true"
           />
 
-          <RevealGroup className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {content.cycle.map((stage, i) => (
-              <RevealItem key={stage.label} className="relative text-center lg:px-3">
-                <span className="relative z-10 mx-auto flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center rounded-full border-4 border-navy-deep bg-white/[0.08] backdrop-blur">
-                  <span className="font-display text-[13px] font-extrabold leading-none text-white">
-                    {stage.time}
-                  </span>
-                  <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-accent-light">
-                    {stage.label}
-                  </span>
-                </span>
+          <RevealGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {content.cycle.map((stage, i) => {
+              const Icon = CYCLE_ICONS[i] ?? Send;
+              return (
+                <RevealItem key={stage.label} className="group relative flex flex-col">
+                  {/* Step node + time row */}
+                  <div className="relative z-10 mb-4 flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-[#072348] text-accent-light ring-4 ring-navy-deep transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-navy-deep">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
 
-                {i < content.cycle.length - 1 && (
-                  <ArrowRight
-                    className="absolute -right-2 top-8 hidden h-4 w-4 text-accent/50 lg:block"
-                    aria-hidden="true"
-                  />
-                )}
+                    <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#072348]/95 px-3 py-1 backdrop-blur-sm">
+                      <span className="font-display text-[12.5px] font-bold text-white">
+                        {stage.time}
+                      </span>
+                      <span className="h-1 w-1 rounded-full bg-accent/70" aria-hidden="true" />
+                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-sky-light/85">
+                        {stage.zone}
+                      </span>
+                    </div>
+                  </div>
 
-                <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-sky-light">
-                  {stage.zone}
-                </p>
-                <p className="mt-2.5 text-[13.5px] leading-[1.7] text-white/65">{stage.body}</p>
-              </RevealItem>
-            ))}
+                  {/* Card body — frosted dark surface keeps copy crisp over grid & snow */}
+                  <div className="relative flex flex-1 flex-col rounded-2xl border border-white/10 bg-[#072247]/85 p-6 text-left backdrop-blur-sm transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-accent/40 group-hover:bg-[#092954]/90">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="font-display text-[1.125rem] font-bold tracking-tight text-white">
+                        {stage.label}
+                      </h3>
+                      <span className="font-display text-[12px] font-bold tabular-nums text-white/25">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+
+                    <p className="mt-2.5 text-[14px] leading-[1.68] text-white/75">
+                      {stage.body}
+                    </p>
+                  </div>
+                </RevealItem>
+              );
+            })}
           </RevealGroup>
 
-          <Reveal className="mt-12 text-center">
-            <p className="font-display text-[1.15rem] font-bold text-white sm:text-xl">
+          <Reveal className="mt-10 flex justify-center">
+            <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-6 py-2.5 text-center font-display text-[14.5px] font-semibold text-white/90 sm:text-[15.5px]">
+              <ArrowRight className="h-4 w-4 shrink-0 text-accent-light" aria-hidden="true" />
               {content.tagline}
             </p>
           </Reveal>
