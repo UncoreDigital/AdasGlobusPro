@@ -605,4 +605,21 @@
   .hero-sculpture {
     transform: none !important;
   }
+  .holiday-bulb {
+    animation: none !important;
+  }
+}
+
+.holiday-bulb {
+  animation: holiday-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes holiday-twinkle {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }

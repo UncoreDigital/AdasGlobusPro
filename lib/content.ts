@@ -50,7 +50,6 @@ import type { CountryIso, RegionCode } from "@/lib/regions";
    --------------------------------------------------------------------------- */
 
 export const hero = {
-  kicker: "For U.S. and Canadian CPA and accounting firms",
   headline: "Add accounting capacity",
   /** Rendered in bold beside the light headline lead-in. */
   headlineBold: "without adding headcount",
@@ -68,13 +67,15 @@ export function getHeroContent(region?: RegionCode | null) {
   if (region === "us") {
     return {
       ...hero,
-      kicker: "For U.S. CPA and accounting firms",
+      headlineBold: "without adding U.S. headcount",
+      lead: "Trained bookkeepers, accountants and tax preparers versed in U.S. GAAP, IRS filings and multi-state SALT who work in your software and follow your checklists. Bring them on part-time, full-time or just for tax season.",
     };
   }
   if (region === "ca") {
     return {
       ...hero,
-      kicker: "For Canadian CPA and accounting firms",
+      headlineBold: "without adding Canadian headcount",
+      lead: "Trained bookkeepers, accountants and tax preparers versed in CRA compliance, ASPE and T1/T2 returns who work in your software and follow your checklists. Bring them on part-time, full-time or just for tax season.",
     };
   }
   return hero;

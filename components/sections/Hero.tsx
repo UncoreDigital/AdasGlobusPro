@@ -25,18 +25,16 @@ export default function Hero({ region = null }: { region?: RegionCode | null }) 
     <section className="relative isolate overflow-x-clip border-b border-border/70 bg-[#FBFCFB]">
       <div className="container relative">
         <div className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12 lg:py-20 short:py-12">
-          <motion.div initial="hidden" animate="show" variants={stagger} className="max-w-xl">
-            <motion.p
-              variants={fadeUp}
-              className="flex items-center gap-3 text-[14px] font-medium text-ink-muted"
-            >
-              <span className="h-[2px] w-7 shrink-0 bg-teal" aria-hidden="true" />
-              <span>{content.kicker}</span>
-            </motion.p>
-
+          <motion.div
+            key={activeRegion ?? "default"}
+            initial="hidden"
+            animate="show"
+            variants={stagger}
+            className="max-w-xl"
+          >
             <motion.h1
               variants={fadeUp}
-              className="mt-6 text-[2.45rem] font-light leading-[1.06] tracking-[-0.03em] text-navy-deep sm:text-5xl lg:text-[3.75rem] xl:text-[4.15rem]"
+              className="text-[2.45rem] font-light leading-[1.06] tracking-[-0.03em] text-navy-deep sm:text-5xl lg:text-[3.75rem] xl:text-[4.15rem]"
             >
               {content.headline}{" "}
               <strong className="font-bold text-navy-deep">{content.headlineBold}</strong>

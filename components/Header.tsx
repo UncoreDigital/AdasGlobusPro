@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, Phone, X } from "lucide-react";
 import Flag from "@/components/Flag";
+import HolidayLights from "@/components/HolidayLights";
 import { RegionDropdown, RegionTabs, useRegion } from "@/components/RegionSwitcher";
 import Logo from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
@@ -274,6 +275,7 @@ export default function Header() {
             </button>
           </div>
         </div>
+        <HolidayLights />
       </header>
 
       <MobileDrawer

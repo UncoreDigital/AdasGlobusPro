@@ -1,3 +1,4 @@
+import ChristmasEffect from "@/components/ChristmasEffect";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { RegionProvider } from "@/components/RegionSwitcher";
@@ -26,6 +27,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       </a>
       <TopBar />
       <Header />
+      <ChristmasEffect />
       <main id="main">{children}</main>
       <Footer />
       <WhatsAppButton />
