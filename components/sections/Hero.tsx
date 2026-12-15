@@ -1,175 +1,100 @@
 "use client";
 
-import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { useRegion } from "@/components/RegionSwitcher";
-import { Button } from "@/components/ui/Button";
+import HeroSculpture from "@/components/sections/HeroSculpture";
 import { getHeroContent } from "@/lib/content";
-import { EASE, fadeUp, stagger } from "@/lib/motion";
+import { fadeUp, stagger } from "@/lib/motion";
 import { localizePath, type RegionCode } from "@/lib/regions";
 
 /**
  * Homepage hero.
  *
- * Adapts headline, lead copy, proof-card bullets, and CTAs for `/us`, `/ca`, or
- * the unprefixed North American entry.
+ * Light canvas with two-weight headline, regional kicker, free-trial CTA,
+ * role-section jump link, and the isometric glass capacity sculpture.
  */
-export default function Hero({
-  clients,
-  accuracy,
-  region = null,
-}: {
-  clients: string;
-  accuracy: string;
-  region?: RegionCode | null;
-}) {
+export default function Hero({ region = null }: { region?: RegionCode | null }) {
   const { routeRegion } = useRegion();
   const activeRegion = region ?? routeRegion;
   const content = getHeroContent(activeRegion);
-  const contactHref = localizePath("/contact", activeRegion);
+  const contactHref = localizePath(content.primaryCta.href, activeRegion);
 
   return (
-    <section className="relative isolate overflow-hidden bg-navy-deep">
-      {/* Photograph, base layer. Decorative — the H1 already says what it shows. */}
-      <Image
-        src="/assets/photos/hero-us.webp"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        aria-hidden="true"
-        className="-z-10 object-cover object-right opacity-90"
-      />
-
-      {/* Ribbon gradient from the mark, tinting the photo rather than hiding it. */}
-      <div
-        className="absolute inset-0 -z-10 opacity-60 mix-blend-multiply"
-        style={{ backgroundImage: "var(--gradient-brand)" }}
-        aria-hidden="true"
-      />
-      {/* Contrast ramp: heavy under the headline, open over the skyline. */}
-      <div
-        className="absolute inset-0 -z-10"
-        style={{
-          backgroundImage:
-            "linear-gradient(100deg, hsl(var(--navy-deep) / 0.90) 0%, hsl(var(--navy-deep) / 0.82) 34%, hsl(var(--navy-deep) / 0.48) 66%, hsl(var(--navy-deep) / 0.30) 100%)",
-        }}
-        aria-hidden="true"
-      />
-      <div className="absolute inset-0 -z-10 bg-grid opacity-[0.22]" aria-hidden="true" />
-
-      {/* Chevron plates */}
-      <div
-        className="pointer-events-none absolute -right-[14%] top-1/2 -z-10 hidden -translate-y-1/2 lg:block"
-        aria-hidden="true"
-      >
-        <div className="relative h-[40rem] w-[40rem] animate-breathe">
-          <div className="absolute inset-0 rotate-[28deg] rounded-[3rem] border border-white/10" />
-          <div className="absolute inset-[10%] rotate-[28deg] rounded-[2.5rem] border border-teal-light/25" />
-          <div className="absolute inset-[22%] rotate-[28deg] rounded-[2rem] border border-brand-light/25" />
-          <div className="absolute inset-[34%] rotate-[28deg] rounded-[1.5rem] border border-white/[0.07]" />
-        </div>
-      </div>
-
-      {/* Drifting chevron field, travelling along the same diagonal. */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <div className="absolute -inset-[30%] animate-drift-slow bg-chevrons" />
-      </div>
-
-      {/* Accent glow, bottom-right — the teal end of the monogram. */}
-      <div
-        className="pointer-events-none absolute -bottom-40 -right-24 -z-10 h-[32rem] w-[32rem] rounded-full opacity-25 blur-[120px]"
-        style={{ backgroundImage: "var(--gradient-accent)" }}
-        aria-hidden="true"
-      />
-
+    <section className="relative isolate overflow-x-clip border-b border-border/70 bg-[#FBFCFB]">
       <div className="container relative">
-        <div className="grid items-center gap-12 py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-28 short:py-16">
-          <motion.div initial="hidden" animate="show" variants={stagger}>
+        <div className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12 lg:py-20 short:py-12">
+          <motion.div initial="hidden" animate="show" variants={stagger} className="max-w-xl">
+            <motion.p
+              variants={fadeUp}
+              className="flex items-center gap-3 text-[14px] font-medium text-ink-muted"
+            >
+              <span className="h-[2px] w-7 shrink-0 bg-teal" aria-hidden="true" />
+              <span>{content.kicker}</span>
+            </motion.p>
+
             <motion.h1
               variants={fadeUp}
-              className="text-[2.1rem] font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-[3.4rem]"
+              className="mt-6 text-[2.45rem] font-light leading-[1.06] tracking-[-0.03em] text-navy-deep sm:text-5xl lg:text-[3.75rem] xl:text-[4.15rem]"
             >
-              {content.headline}
-              <br className="hidden sm:block" />{" "}
-              <span className="text-gradient-accent-on-dark">{content.headlineAccent}</span>
+              {content.headline}{" "}
+              <strong className="font-bold text-navy-deep">{content.headlineBold}</strong>
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
-              className="mt-6 max-w-xl text-[16px] leading-[1.75] text-white/70"
+              className="mt-6 max-w-[34em] text-[16.5px] leading-[1.6] text-ink-muted sm:text-[18px]"
             >
               {content.lead}
             </motion.p>
 
-            <motion.div variants={fadeUp} className="mt-9 flex flex-wrap items-center gap-3">
-              <Button href={contactHref} size="lg">
+            <motion.div
+              variants={fadeUp}
+              className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4"
+            >
+              <Link
+                href={contactHref}
+                className="group inline-flex h-[52px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-teal px-7 text-[15.5px] font-semibold text-white shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-deep hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 active:scale-[0.98]"
+              >
                 {content.primaryCta.label}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-              <Button href={contactHref} size="lg" variant="onDark">
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+
+              <a
+                href={content.secondaryCta.href}
+                className="group inline-flex items-center gap-2 text-[15.5px] font-semibold text-teal-deep underline-offset-4 transition-colors hover:text-teal hover:underline"
+              >
                 {content.secondaryCta.label}
-              </Button>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </a>
             </motion.div>
 
-            <motion.ul variants={fadeUp} className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
+            <motion.ul
+              variants={fadeUp}
+              className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5"
+            >
               {content.chips.map((chip) => (
-                <li key={chip} className="flex items-center gap-2 text-[13px] text-white/65">
-                  <Check className="h-3.5 w-3.5 shrink-0 text-accent-light" aria-hidden="true" />
-                  {chip}
+                <li
+                  key={chip}
+                  className="flex items-center gap-2 text-[14px] text-ink-muted"
+                >
+                  <Check className="h-4 w-4 shrink-0 text-teal" aria-hidden="true" />
+                  <span>{chip}</span>
                 </li>
               ))}
             </motion.ul>
           </motion.div>
 
-          {/* Proof cluster. Live figures + delivery commitments. */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE, delay: 0.15 }}
-            className="relative lg:pl-6"
-          >
-            <div className="rounded-2xl border border-white/15 bg-white/[0.07] p-6 backdrop-blur-md sm:p-8">
-              <div className="grid grid-cols-2 gap-6">
-                <Figure value={clients} label="CPA, accounting and tax firms served" />
-                <Figure value={accuracy} label="Accuracy & on-time reporting commitment" />
-              </div>
-
-              <div className="mt-7 space-y-3 border-t border-white/10 pt-7">
-                {content.proofBullets.map((line) => (
-                  <p key={line} className="flex items-start gap-2.5 text-[13.5px] text-white/70">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-mint" aria-hidden="true" />
-                    {line}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {/* Trial tab, tucked flush under the card. */}
-            <div className="mx-auto -mt-px w-fit rounded-b-xl border border-t-0 border-accent/40 bg-navy-deep px-5 py-2.5">
-              <p className="text-[12.5px] font-semibold text-accent-light">
-                3-day free trial. No card, no commitment.
-              </p>
-            </div>
-          </motion.div>
+          <HeroSculpture />
         </div>
       </div>
-
-      {/* Section transition — a soft rise into the white band below. */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-white/[0.04]"
-        aria-hidden="true"
-      />
     </section>
-  );
-}
-
-function Figure({ value, label }: { value: string; label: string }) {
-  return (
-    <div>
-      <p className="font-display text-3xl font-extrabold text-white sm:text-4xl">{value}</p>
-      <p className="mt-1.5 text-[12.5px] leading-snug text-white/55">{label}</p>
-    </div>
   );
 }

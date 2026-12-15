@@ -50,23 +50,17 @@ import type { CountryIso, RegionCode } from "@/lib/regions";
    --------------------------------------------------------------------------- */
 
 export const hero = {
-  headline: "Add Accounting Capacity",
-  /** Rendered in the accent gradient as the emphasised second line of the H1. */
-  headlineAccent: "Without Adding U.S. or Canadian Headcount",
-  subhead: "Accounting for U.S. and Canadian CPA and accounting firms",
-  primaryCta: { label: "Start Your 3-Day Free Trial", href: "/contact" },
-  secondaryCta: { label: "Talk to Us", href: "/contact" },
-  lead: "Qualified bookkeepers, accountants, tax preparers and reviewers who work inside your software as part of your team: part-time, full-time or just for the season, without the cost of a full-time hire.",
+  kicker: "For U.S. and Canadian CPA and accounting firms",
+  headline: "Add accounting capacity",
+  /** Rendered in bold beside the light headline lead-in. */
+  headlineBold: "without adding headcount",
+  primaryCta: { label: "Start a 3-day free trial", href: "/contact" },
+  secondaryCta: { label: "See the roles", href: "#roles" },
+  lead: "Trained bookkeepers, accountants and tax preparers who work in your software and follow your checklists. Bring them on part-time, full-time or just for tax season.",
   chips: [
-    "Built and run by Chartered Accountants",
-    "Part-time · Full-time · Seasonal",
-    "Potentially 60%+ below a full-time hire",
-    "3-day free trial",
-  ],
-  proofBullets: [
-    "Part-time, full-time or seasonal",
-    "Working inside your own software",
-    "Secure remote desktop environment",
+    "Led by Chartered Accountants",
+    "SOC 2 and ISO 27001 certified",
+    "No credit card needed",
   ],
 };
 
@@ -74,27 +68,13 @@ export function getHeroContent(region?: RegionCode | null) {
   if (region === "us") {
     return {
       ...hero,
-      headlineAccent: "Without Adding U.S. Headcount",
-      subhead: "Accounting capacity for U.S. CPA and accounting firms",
-      lead: "Qualified bookkeepers, accountants, tax preparers and reviewers trained on U.S. GAAP, IRS filings and multi-state SALT, working inside your software as part of your team.",
-      proofBullets: [
-        "Part-time, full-time or seasonal",
-        "U.S. GAAP, IRS returns and SALT support",
-        "Secure remote desktop environment",
-      ],
+      kicker: "For U.S. CPA and accounting firms",
     };
   }
   if (region === "ca") {
     return {
       ...hero,
-      headlineAccent: "Without Adding Canadian Headcount",
-      subhead: "Accounting capacity for Canadian CPA and accounting firms",
-      lead: "Qualified bookkeepers, accountants, tax preparers and reviewers trained on CRA compliance, ASPE and Canadian tax filings, working inside your software as part of your team.",
-      proofBullets: [
-        "Part-time, full-time or seasonal",
-        "CRA compliance across T1, T2, T3 and GST/HST",
-        "Secure remote desktop environment",
-      ],
+      kicker: "For Canadian CPA and accounting firms",
     };
   }
   return hero;

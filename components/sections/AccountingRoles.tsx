@@ -31,7 +31,7 @@ export default function AccountingRoles({
   const desk = getTaxDesk(region);
 
   return (
-    <section className="section bg-white">
+    <section id="roles" className="section scroll-mt-24 bg-white">
       <div className="container">
         <SectionHeading
           eyebrow={rolesIntro.eyebrow}

@@ -103,7 +103,7 @@ export default function Header() {
           "sticky top-0 z-50 w-full border-b transition-all duration-300",
           scrolled
             ? "border-border bg-white/95 shadow-soft backdrop-blur-md"
-            : "border-transparent bg-white"
+            : "border-border/60 bg-white"
         )}
       >
         <div className="container flex h-20 items-center justify-between gap-6 md:h-24">
@@ -256,7 +256,12 @@ export default function Header() {
               />
             )}
 
-            <Button href={hrefFor("/contact")} size="md" className="hidden sm:inline-flex">
+            <Button
+              href={hrefFor("/contact")}
+              size="md"
+              variant="outline"
+              className="hidden rounded-full border-teal/80 px-5 text-teal-deep hover:border-teal hover:bg-teal hover:text-white sm:inline-flex"
+            >
               Talk to Us
             </Button>
             <button

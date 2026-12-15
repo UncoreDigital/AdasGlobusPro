@@ -46,11 +46,7 @@ export default async function HomePageView({ region }: { region?: RegionCode | n
 
   return (
     <>
-      <Hero
-        clients={figure(settings.clients)}
-        accuracy={figure(settings.accuracy)}
-        region={region}
-      />
+      <Hero region={region} />
       <BusySeason region={region} />
       <AccountingRoles region={region} />
       <CostAdvantage region={region} />
@@ -60,6 +56,7 @@ export default async function HomePageView({ region }: { region?: RegionCode | n
       <Coverage
         clients={splitFigure(settings.clients)}
         transactions={splitFigure(settings.transactions)}
+        accuracy={figure(settings.accuracy)}
         region={region}
       />
       <Software region={region} />

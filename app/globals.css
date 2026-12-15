@@ -432,3 +432,177 @@
     animation-play-state: paused;
   }
 }
+
+/* ==========================================================================
+   Homepage hero sculpture: isometric glass columns with seasonal blocks
+   ========================================================================== */
+.hero-visual-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10% 0 -4%;
+  background-image:
+    linear-gradient(rgba(0, 94, 109, 0.085) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 94, 109, 0.085) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(58% 58% at 50% 50%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(58% 58% at 50% 50%, #000 30%, transparent 78%);
+}
+
+.hero-bg-tile {
+  position: absolute;
+  left: calc(50% + 72px * var(--x));
+  top: calc(50% + 72px * var(--y));
+  width: 72px;
+  height: 72px;
+  animation: hero-tile-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--k) * 70ms + 120ms);
+}
+
+.hero-bg-tile--s {
+  background: rgba(0, 163, 163, 0.1);
+}
+
+.hero-bg-tile--l {
+  box-shadow: inset 0 0 0 1px rgba(0, 94, 109, 0.2);
+}
+
+@keyframes hero-tile-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-sculpture {
+  position: relative;
+  width: min(100%, 490px);
+  height: auto;
+  overflow: visible;
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-sculpture polygon {
+  stroke: rgba(255, 255, 255, 0.82);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  fill-opacity: 0.93;
+}
+
+.hero-sculpture .floor line {
+  stroke: rgba(0, 94, 109, 0.16);
+  stroke-width: 1;
+}
+
+.hero-sculpture .cube--base .ft {
+  fill: #e4eef9;
+}
+.hero-sculpture .cube--base .fl {
+  fill: url(#hs-bl);
+}
+.hero-sculpture .cube--base .fr {
+  fill: url(#hs-br);
+}
+
+.hero-sculpture .cube--extra .ft {
+  fill: #d9f7f6;
+}
+.hero-sculpture .cube--extra .fl {
+  fill: url(#hs-tl);
+}
+.hero-sculpture .cube--extra .fr {
+  fill: url(#hs-tr);
+}
+
+.hero-sculpture .slab .ft {
+  fill: rgba(0, 163, 163, 0.22);
+}
+.hero-sculpture .slab .fl {
+  fill: rgba(0, 163, 163, 0.5);
+}
+.hero-sculpture .slab .fr {
+  fill: rgba(47, 100, 168, 0.5);
+}
+
+/* Year-round blocks drop into place, column by column */
+.hero-sculpture .cube--base {
+  animation: hero-base-drop 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d);
+}
+
+@keyframes hero-base-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-64px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Seasonal blocks cascade in, hold, then lift away: busy season in one loop */
+.hero-sculpture .cube--extra {
+  opacity: 0;
+  animation: hero-season 9s cubic-bezier(0.16, 1, 0.3, 1) infinite both;
+  animation-delay: calc(1.4s + var(--s));
+}
+
+@keyframes hero-season {
+  0% {
+    opacity: 0;
+    transform: translateY(-56px);
+  }
+  12%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: translateY(-56px);
+  }
+}
+
+/* Floating glass slabs */
+.hero-sculpture .slab {
+  animation:
+    hero-tile-in 1.1s ease 1.1s both,
+    hero-slab-drift 7s ease-in-out infinite;
+  animation-delay: 1.1s, var(--f);
+}
+
+@keyframes hero-slab-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.hero-sculpture.is-paused,
+.hero-sculpture.is-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-sculpture .cube--base,
+  .hero-sculpture .cube--extra,
+  .hero-sculpture .slab,
+  .hero-bg-tile {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .hero-sculpture {
+    transform: none !important;
+  }
+}

@@ -14,10 +14,12 @@ import { cn } from "@/lib/utils";
 export default function Coverage({
   clients,
   transactions,
+  accuracy,
   region,
 }: {
   clients: { value: number; suffix: string } | null;
   transactions: { value: number; suffix: string } | null;
+  accuracy: string;
   region?: RegionCode | null;
 }) {
   const content = getCoverageContent(region);
@@ -119,8 +121,8 @@ export default function Coverage({
 
         {/* Figures */}
         <Reveal className="mt-14">
-          <div className="grid gap-8 rounded-2xl border border-white/10 bg-white/[0.03] p-8 sm:grid-cols-2 sm:p-10">
-            <div className="text-center sm:border-r sm:border-white/10">
+          <div className="grid gap-8 rounded-2xl border border-white/10 bg-white/[0.03] p-8 sm:grid-cols-3 sm:divide-x sm:divide-white/10 sm:p-10">
+            <div className="text-center">
               <p className="font-display text-4xl font-extrabold text-white sm:text-5xl">
                 {clients ? <CountUp value={clients.value} suffix={clients.suffix} /> : "—"}
               </p>
@@ -138,6 +140,14 @@ export default function Coverage({
               </p>
               <p className="mt-2 text-[13.5px] text-white/55">
                 Transactions processed monthly
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="font-display text-4xl font-extrabold text-white sm:text-5xl">
+                {accuracy}
+              </p>
+              <p className="mt-2 text-[13.5px] text-white/55">
+                Accuracy &amp; on-time commitment
               </p>
             </div>
           </div>
