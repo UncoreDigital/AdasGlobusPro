@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 
 const SIZES = {
   sm: "h-11",
-  md: "h-16",
+  md: "h-14 md:h-16",
   lg: "h-20",
 } as const;
 
@@ -92,7 +92,7 @@ function SantaCap() {
     <svg
       viewBox="0 0 64 46"
       aria-hidden="true"
-      className="pointer-events-none absolute -top-[21%] left-[4.5%] h-[42%] w-[26%] -rotate-[12deg] overflow-visible drop-shadow-[0_1px_2px_rgba(4,27,60,0.16)]"
+      className="pointer-events-none absolute -top-[27%] left-[1%] h-[58%] w-[36%] -rotate-[12deg] overflow-visible drop-shadow-[0_1px_2px_rgba(4,27,60,0.18)]"
     >
       <defs>
         <linearGradient id="santa-cap-red" x1="0" y1="0" x2="1" y2="1">

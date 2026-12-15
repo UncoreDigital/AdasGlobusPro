@@ -233,28 +233,28 @@ export default function Header() {
                 that, compact, so a phone visitor can still see it without
                 opening the drawer. */}
             {switcher === "tabs" && (
-              <RegionTabs region={region} onChange={setRegion} className="mr-1 hidden lg:inline-flex" />
+              <RegionTabs region={region} onChange={setRegion} className="mr-1 inline-flex" />
             )}
             {switcher === "dropdown" && (
-              <RegionDropdown
-                region={region}
-                onChange={setRegion}
-                discovered={discovered}
-                onDiscovered={markDiscovered}
-                detected={detected}
-                className="mr-1 hidden lg:block"
-              />
-            )}
-            {switcher && (
-              <RegionDropdown
-                region={region}
-                onChange={setRegion}
-                discovered={discovered}
-                onDiscovered={markDiscovered}
-                detected={detected}
-                compact
-                className="lg:hidden"
-              />
+              <>
+                <RegionDropdown
+                  region={region}
+                  onChange={setRegion}
+                  discovered={discovered}
+                  onDiscovered={markDiscovered}
+                  detected={detected}
+                  className="mr-1 hidden lg:block"
+                />
+                <RegionDropdown
+                  region={region}
+                  onChange={setRegion}
+                  discovered={discovered}
+                  onDiscovered={markDiscovered}
+                  detected={detected}
+                  compact
+                  className="lg:hidden"
+                />
+              </>
             )}
 
             <Button

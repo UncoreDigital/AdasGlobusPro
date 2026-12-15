@@ -475,7 +475,7 @@ export const features = {
    * about, kept so both can be screenshotted for them to choose. `false` hides
    * the switch and the header shows the U.S. menu only.
    */
-  regionSwitcher: "dropdown" as "dropdown" | "tabs" | false,
+  regionSwitcher: "tabs" as "dropdown" | "tabs" | false,
 } as const;
 
 export type NavItem = {

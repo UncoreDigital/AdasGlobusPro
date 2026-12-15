@@ -11,7 +11,6 @@ type Flake = {
   phase: number;
   phaseSpeed: number;
   opacity: number;
-  crystal: boolean;
   rotation: number;
   rotSpeed: number;
 };
@@ -26,9 +25,9 @@ function drawCrystal(ctx: CanvasRenderingContext2D, r: number) {
     ctx.moveTo(0, 0);
     ctx.lineTo(cos * r, sin * r);
 
-    const bx = cos * r * 0.6;
-    const by = sin * r * 0.6;
-    const branchLen = r * 0.34;
+    const bx = cos * r * 0.58;
+    const by = sin * r * 0.58;
+    const branchLen = r * 0.36;
     ctx.moveTo(bx, by);
     ctx.lineTo(bx + Math.cos(angle + 0.65) * branchLen, by + Math.sin(angle + 0.65) * branchLen);
     ctx.moveTo(bx, by);
@@ -38,11 +37,11 @@ function drawCrystal(ctx: CanvasRenderingContext2D, r: number) {
 }
 
 /**
- * Full-viewport Christmas snowfall overlay.
+ * Full-viewport Christmas snowfall overlay (crystalline snowflakes only).
  *
- * Renders crisp icy-blue rimmed crystals and snow flurries so every flake stays
- * clearly visible against both the light canvas sections and the dark navy bands,
- * while remaining pointer-events-none and respecting prefers-reduced-motion.
+ * Uses an icy-blue outer contrast stroke and bright white inner core so every
+ * flake stays clearly visible against both light canvas sections and dark navy
+ * bands, while remaining pointer-events-none and respecting reduced motion.
  */
 export default function ChristmasEffect() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -72,25 +71,20 @@ export default function ChristmasEffect() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const targetCount = () => (width < 640 ? 52 : width < 1024 ? 80 : 110);
+    const targetCount = () => (width < 640 ? 38 : width < 1024 ? 58 : 78);
 
-    const makeFlake = (randomY: boolean): Flake => {
-      const crystal = Math.random() < 0.36;
-      const r = crystal ? 5.2 + Math.random() * 4.8 : 2.3 + Math.random() * 2.8;
-      return {
-        x: Math.random() * width,
-        y: randomY ? Math.random() * height : -14 - Math.random() * 40,
-        r,
-        vy: 0.55 + Math.random() * 1.05,
-        vx: (Math.random() - 0.5) * 0.32,
-        phase: Math.random() * Math.PI * 2,
-        phaseSpeed: 0.008 + Math.random() * 0.015,
-        opacity: 0.68 + Math.random() * 0.28,
-        crystal,
-        rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.014,
-      };
-    };
+    const makeFlake = (randomY: boolean): Flake => ({
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : -16 - Math.random() * 44,
+      r: 4.8 + Math.random() * 5.8,
+      vy: 0.55 + Math.random() * 0.95,
+      vx: (Math.random() - 0.5) * 0.3,
+      phase: Math.random() * Math.PI * 2,
+      phaseSpeed: 0.008 + Math.random() * 0.014,
+      opacity: 0.72 + Math.random() * 0.25,
+      rotation: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.015,
+    });
 
     resize();
     const flakes: Flake[] = Array.from({ length: targetCount() }, () => makeFlake(true));
@@ -123,42 +117,28 @@ export default function ChristmasEffect() {
         f.y += f.vy;
         f.rotation += f.rotSpeed;
 
-        if (f.y > height + 18) {
+        if (f.y > height + 20) {
           flakes[i] = makeFlake(false);
           continue;
         }
-        if (f.x < -18) f.x = width + 14;
-        if (f.x > width + 18) f.x = -14;
+        if (f.x < -20) f.x = width + 16;
+        if (f.x > width + 20) f.x = -16;
 
         ctx.save();
         ctx.translate(f.x, f.y);
+        ctx.rotate(f.rotation);
         ctx.globalAlpha = f.opacity;
+        ctx.lineCap = "round";
 
-        if (f.crystal) {
-          ctx.rotate(f.rotation);
-          ctx.lineCap = "round";
-          // Outer icy-blue contrast stroke so crystals stand out cleanly on light backgrounds
-          ctx.lineWidth = 2.1;
-          ctx.strokeStyle = "rgba(42, 118, 168, 0.52)";
-          drawCrystal(ctx, f.r);
+        // Outer icy-blue contrast stroke so flakes read clearly on light backgrounds
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "rgba(42, 118, 168, 0.55)";
+        drawCrystal(ctx, f.r);
 
-          // Crisp white inner frost core so crystals shine brightly on dark navy backgrounds
-          ctx.lineWidth = 1.1;
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.96)";
-          drawCrystal(ctx, f.r);
-        } else {
-          // Soft icy halo for light surfaces
-          ctx.beginPath();
-          ctx.arc(0, 0, f.r + 1.1, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(56, 134, 184, 0.36)";
-          ctx.fill();
-
-          // Bright snow core with delicate frost tint
-          ctx.beginPath();
-          ctx.arc(0, 0, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(244, 250, 255, 0.96)";
-          ctx.fill();
-        }
+        // Bright white inner core so flakes shine on dark navy backgrounds
+        ctx.lineWidth = 1.15;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.96)";
+        drawCrystal(ctx, f.r);
 
         ctx.restore();
       }

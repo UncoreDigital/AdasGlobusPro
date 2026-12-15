@@ -495,6 +495,80 @@ export function RegionDropdown({
    Tabs: the side-by-side alternative the client asked about
    --------------------------------------------------------------------------- */
 
+function ActiveFlagBackdrop({ code }: { code: RegionCode }) {
+  const gradId = useId();
+
+  if (code === "us") {
+    return (
+      <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full" aria-hidden="true">
+        {/* Subtle U.S. flag motif behind a deep navy-to-crimson legibility scrim */}
+        <svg
+          viewBox="0 0 120 40"
+          preserveAspectRatio="none"
+          className="h-full w-full opacity-95"
+        >
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#0A3161" stopOpacity="0.92" />
+              <stop offset="44%" stopColor="#0A3161" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#9E1B3B" stopOpacity="0.86" />
+            </linearGradient>
+          </defs>
+          <rect width="120" height="40" fill="#FFFFFF" />
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <rect key={i} y={i * 6.15} width="120" height="3.1" fill="#B31942" />
+          ))}
+          <rect width="50" height="24" fill="#0A3161" />
+          <g fill="#FFFFFF" opacity="0.55">
+            <circle cx="9" cy="6" r="1.2" />
+            <circle cx="19" cy="6" r="1.2" />
+            <circle cx="29" cy="6" r="1.2" />
+            <circle cx="39" cy="6" r="1.2" />
+            <circle cx="14" cy="12" r="1.2" />
+            <circle cx="24" cy="12" r="1.2" />
+            <circle cx="34" cy="12" r="1.2" />
+            <circle cx="9" cy="18" r="1.2" />
+            <circle cx="19" cy="18" r="1.2" />
+            <circle cx="29" cy="18" r="1.2" />
+            <circle cx="39" cy="18" r="1.2" />
+          </g>
+          <rect width="120" height="40" fill={`url(#${gradId})`} />
+        </svg>
+        <span className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/25" />
+      </span>
+    );
+  }
+
+  return (
+    <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full" aria-hidden="true">
+      {/* Canadian flag bars and subtle maple leaf silhouette with rich crimson scrim */}
+      <svg
+        viewBox="0 0 120 40"
+        preserveAspectRatio="none"
+        className="h-full w-full opacity-95"
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#B91C1C" stopOpacity="0.92" />
+            <stop offset="50%" stopColor="#DC2626" stopOpacity="0.78" />
+            <stop offset="100%" stopColor="#B91C1C" stopOpacity="0.92" />
+          </linearGradient>
+        </defs>
+        <rect width="120" height="40" fill="#FFFFFF" />
+        <rect width="30" height="40" fill="#D52B1E" />
+        <rect x="90" width="30" height="40" fill="#D52B1E" />
+        <path
+          d="M60 7l2.5 5.3 5.1-1.3-2 5.4 3.4 1.3-1.4 3.5 3.6 1-1.1 2.2-7.1-.7.7 7.3h-7.4l.7-7.3-7.1.7-1.1-2.2 3.6-1-1.4-3.5 3.4-1.3-2-5.4 5.1 1.3z"
+          fill="#D52B1E"
+          opacity="0.5"
+        />
+        <rect width="120" height="40" fill={`url(#${gradId})`} />
+      </svg>
+      <span className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/25" />
+    </span>
+  );
+}
+
 export function RegionTabs({ region, onChange, className }: SwitcherProps) {
   const groupId = useId();
 
@@ -502,7 +576,10 @@ export function RegionTabs({ region, onChange, className }: SwitcherProps) {
     <div
       role="radiogroup"
       aria-label="Country"
-      className={cn("inline-flex rounded-full bg-slate-100 p-1 ring-1 ring-inset ring-slate-200", className)}
+      className={cn(
+        "inline-flex rounded-full bg-slate-100 p-1 ring-1 ring-inset ring-slate-200 shadow-inner",
+        className
+      )}
     >
       {regions.map((option) => {
         const active = option.code === region;
@@ -514,19 +591,26 @@ export function RegionTabs({ region, onChange, className }: SwitcherProps) {
             aria-checked={active}
             onClick={() => onChange(option.code)}
             className={cn(
-              "relative flex h-8 items-center gap-2 rounded-full px-3.5 text-[13px] font-bold transition-colors",
-              active ? "text-navy-deep" : "text-ink-muted hover:text-navy-deep"
+              "relative flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-bold transition-colors sm:gap-2 sm:px-3.5 sm:text-[13px]",
+              active
+                ? "text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]"
+                : "text-ink-muted hover:text-navy-deep"
             )}
           >
             {active && (
               <motion.span
                 layoutId={`region-tab-${groupId}`}
                 transition={{ duration: 0.28, ease: EASE }}
-                className="absolute inset-0 rounded-full bg-white shadow-soft ring-1 ring-accent/50"
+                className="absolute inset-0 rounded-full shadow-soft"
                 aria-hidden="true"
-              />
+              >
+                <ActiveFlagBackdrop code={option.code} />
+              </motion.span>
             )}
-            <Flag code={option.iso} className="relative" />
+            <Flag
+              code={option.iso}
+              className={cn("relative", active && "ring-1 ring-white/40 shadow-none")}
+            />
             <span className="relative">{option.short}</span>
           </button>
         );
