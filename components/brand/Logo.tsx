@@ -35,11 +35,13 @@ const SIZES = {
 export default function Logo({
   size = "md",
   tone = "light",
+  festive = false,
   className,
   priority = false,
 }: {
   size?: keyof typeof SIZES;
   tone?: "light" | "dark";
+  festive?: boolean;
   className?: string;
   priority?: boolean;
 }) {
@@ -51,14 +53,17 @@ export default function Logo({
   const src = tone === "dark" ? "/assets/logo-compact-alpha.png" : "/assets/logo-compact-alpha.png";
 
   const image = (
-    <Image
-      src={src}
-      alt="ADAS Globus Pro: Finance, Talent, Growth"
-      width={1149}
-      height={615}
-      priority={priority}
-      className={cn(SIZES[size], "w-auto object-contain")}
-    />
+    <span className="relative inline-flex items-center">
+      <Image
+        src={src}
+        alt="ADAS Globus Pro: Finance, Talent, Growth"
+        width={1149}
+        height={615}
+        priority={priority}
+        className={cn(SIZES[size], "w-auto object-contain")}
+      />
+      {festive && <SantaCap />}
+    </span>
   );
 
   if (tone === "dark") {
@@ -75,4 +80,55 @@ export default function Logo({
   }
 
   return <span className={cn("inline-flex items-center", className)}>{image}</span>;
+}
+
+/**
+ * Festive Santa cap perched on the apex of the "A" in the AGP monogram.
+ * Subtle cool-slate outlines keep the white trim and pom-pom crisp against
+ * the white header background.
+ */
+function SantaCap() {
+  return (
+    <svg
+      viewBox="0 0 64 46"
+      aria-hidden="true"
+      className="pointer-events-none absolute -top-[21%] left-[4.5%] h-[42%] w-[26%] -rotate-[12deg] overflow-visible drop-shadow-[0_1px_2px_rgba(4,27,60,0.16)]"
+    >
+      <defs>
+        <linearGradient id="santa-cap-red" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#EF4444" />
+          <stop offset="55%" stopColor="#DC2626" />
+          <stop offset="100%" stopColor="#B91C1C" />
+        </linearGradient>
+      </defs>
+
+      {/* Red felt body curving toward the pom-pom */}
+      <path
+        d="M17 31 C19 14, 30 5, 42 7 C48 8, 52 13, 50 18 C46 15, 41 15, 38 19 C41 23, 45 27, 46 31 Z"
+        fill="url(#santa-cap-red)"
+        stroke="#991B1B"
+        strokeWidth="0.8"
+        strokeLinejoin="round"
+      />
+
+      {/* Fluffy white fur brim */}
+      <path
+        d="M14 33 C12 30, 15 27, 19 28 C21 26, 25 26, 27 28 C30 26, 34 26, 36 28 C39 26, 43 26, 45 28 C49 27, 51 30, 49 33 C51 36, 48 39, 44 38 C42 40, 38 40, 35 38 C33 40, 29 40, 27 38 C24 40, 20 40, 18 38 C14 39, 12 36, 14 33 Z"
+        fill="#FFFFFF"
+        stroke="#CBD5E1"
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+
+      {/* Pom-pom at the drooping tip */}
+      <circle
+        cx="51.5"
+        cy="17.5"
+        r="5.2"
+        fill="#FFFFFF"
+        stroke="#CBD5E1"
+        strokeWidth="1.15"
+      />
+    </svg>
+  );
 }

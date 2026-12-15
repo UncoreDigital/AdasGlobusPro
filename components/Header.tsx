@@ -109,7 +109,7 @@ export default function Header() {
       >
         <div className="container flex h-20 items-center justify-between gap-6 md:h-24">
           <Link href={hrefFor("/")} className="shrink-0" aria-label={`${site.name} home`}>
-            <Logo size="md" priority />
+            <Logo size="md" festive priority />
           </Link>
 
           <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
@@ -375,7 +375,7 @@ function MobileDrawer({
             aria-label="Menu"
           >
             <div className="flex h-20 shrink-0 items-center justify-between border-b border-border px-5">
-              <Logo size="sm" />
+              <Logo size="sm" festive />
               <button type="button" onClick={onClose} className="rounded-md p-2 text-navy-deep" aria-label="Close menu">
                 <X className="h-5 w-5" />
               </button>

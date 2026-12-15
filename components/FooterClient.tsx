@@ -38,7 +38,7 @@ export default function FooterClient({ overridePhone }: { overridePhone?: string
         <div className="grid gap-12 py-16 lg:grid-cols-[1.25fr_2.5fr] lg:gap-16 lg:py-20">
           <div>
             <Link href={hrefFor("/")} className="inline-flex" aria-label={`${site.name} home`}>
-              <Logo size="lg" tone="dark" />
+              <Logo size="lg" tone="dark" festive />
             </Link>
 
             <p className="mt-6 max-w-sm text-[14.5px] leading-relaxed text-white/60">
