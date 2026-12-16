@@ -40,7 +40,7 @@ export default function Logo({
   priority = false,
 }: {
   size?: keyof typeof SIZES;
-  tone?: "light" | "dark";
+  tone?: "light" | "dark" | "inverted";
   festive?: boolean;
   className?: string;
   priority?: boolean;
@@ -60,7 +60,11 @@ export default function Logo({
         width={1149}
         height={615}
         priority={priority}
-        className={cn(SIZES[size], "w-auto object-contain")}
+        className={cn(
+          SIZES[size],
+          "w-auto object-contain",
+          tone === "inverted" && "brightness-0 invert"
+        )}
       />
       {festive && <SantaCap />}
     </span>

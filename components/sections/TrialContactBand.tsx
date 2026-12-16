@@ -211,27 +211,37 @@ export default function TrialContactBand({ region }: { region?: RegionCode | nul
   return (
     <section
       id="contact"
-      className="relative scroll-mt-24 overflow-hidden bg-navy-deep text-white"
+      className="relative scroll-mt-24 overflow-hidden bg-[#041C3E] text-white"
     >
-      <div
-        className="absolute inset-0 opacity-45"
-        style={{ backgroundImage: "var(--gradient-brand)" }}
+      {/* Top-right architectural glass tiles */}
+      <span
+        className="pointer-events-none absolute right-0 top-0 grid h-[132px] w-[132px] grid-cols-3 grid-rows-3"
         aria-hidden="true"
-      />
-      <div className="absolute inset-0 bg-navy-deep/80" aria-hidden="true" />
-      <div className="absolute inset-0 bg-grid opacity-35" aria-hidden="true" />
-      <div
-        className="pointer-events-none absolute -right-24 -top-24 h-[30rem] w-[30rem] transform-gpu rounded-full opacity-25 blur-[120px]"
-        style={{ backgroundImage: "var(--gradient-accent)" }}
+      >
+        <i className="col-start-3 row-start-1 bg-[#0A2B52]" />
+        <i className="col-start-2 row-start-1 bg-[#63DFE9]/15" />
+        <i className="col-start-2 row-start-2 border border-[#63DFE9]/30" />
+        <i className="col-start-1 row-start-2 bg-[#0A2B52]" />
+        <i className="col-start-1 row-start-3 border border-white/15" />
+      </span>
+
+      {/* Bottom-left architectural glass tiles */}
+      <span
+        className="pointer-events-none absolute bottom-0 left-0 grid h-[132px] w-[132px] grid-cols-3 grid-rows-3"
         aria-hidden="true"
-      />
+      >
+        <i className="col-start-1 row-start-3 bg-[#0A2B52]" />
+        <i className="col-start-1 row-start-2 border border-white/15" />
+        <i className="col-start-2 row-start-2 bg-[#63DFE9]/15" />
+        <i className="col-start-2 row-start-1 border border-[#63DFE9]/30" />
+      </span>
 
       <div className="container relative py-16 md:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+        <div className="grid items-start gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
           {/* Left column: value prop, trial checks, and region-synced direct contact */}
           <Reveal variants={fadeRight}>
-            <h2 className="text-[2.15rem] font-light leading-[1.08] tracking-[-0.025em] text-white sm:text-4xl lg:text-[3rem]">
-              Short of <strong className="font-bold text-white">accounting staff?</strong>
+            <h2 className="text-[2.15rem] font-light leading-[1.06] tracking-[-0.025em] text-white sm:text-4xl lg:text-[3.1rem]">
+              Short of <strong className="font-semibold text-white">accounting staff?</strong>
             </h2>
 
             <p className="mt-5 max-w-lg text-[16px] leading-[1.7] text-white/75">
@@ -243,47 +253,40 @@ export default function TrialContactBand({ region }: { region?: RegionCode | nul
             <ul className="mt-7 space-y-3">
               {TRIAL_POINTS.map((point) => (
                 <li key={point} className="flex items-center gap-3 text-[15px] text-white/90">
-                  <Check className="h-4 w-4 shrink-0 text-accent-light" aria-hidden="true" />
+                  <Check className="h-4 w-4 shrink-0 text-[#63DFE9]" aria-hidden="true" />
                   <span>{point}</span>
                 </li>
               ))}
             </ul>
 
-            <div className="mt-9 space-y-2.5 border-t border-white/15 pt-7">
+            <div className="mt-9 space-y-2 border-t border-white/15 pt-6">
               <a
                 href={activePhone.phoneHref}
-                className="flex items-center gap-2.5 text-[16.5px] font-bold text-white transition-colors hover:text-accent-light"
+                className="flex items-center gap-2.5 text-[17px] font-semibold text-white transition-colors hover:underline hover:underline-offset-4"
               >
-                <Phone className="h-4 w-4 shrink-0 text-accent-light" aria-hidden="true" />
+                <Phone className="h-4 w-4 shrink-0 text-[#63DFE9]" aria-hidden="true" />
                 <span>{activePhone.phone}</span>
               </a>
 
               <a
                 href={site.emailHref}
-                className="flex items-center gap-2.5 text-[16px] font-bold text-white transition-colors hover:text-accent-light"
+                className="flex items-center gap-2.5 text-[16.5px] font-semibold text-white transition-colors hover:underline hover:underline-offset-4"
               >
-                <Mail className="h-4 w-4 shrink-0 text-accent-light" aria-hidden="true" />
+                <Mail className="h-4 w-4 shrink-0 text-[#63DFE9]" aria-hidden="true" />
                 <span>{site.email}</span>
               </a>
 
-              <p className="flex items-center gap-2.5 pt-0.5 text-[14px] text-white/65">
-                <MapPin className="h-4 w-4 shrink-0 text-accent-light/80" aria-hidden="true" />
+              <p className="flex items-center gap-2.5 pt-0.5 text-[14.5px] text-white/65">
+                <MapPin className="h-4 w-4 shrink-0 text-[#63DFE9]/80" aria-hidden="true" />
                 <span>{activeOffice.address}</span>
               </p>
             </div>
           </Reveal>
 
-          {/* Right column: white trial form card synced with brand teal + region switch */}
+          {/* Right column: clean white trial form card synced with country switch */}
           <Reveal variants={fadeLeft}>
-            <div className="overflow-hidden rounded-2xl border border-white/15 bg-white text-navy-deep shadow-lift">
-              <div
-                className="h-1 w-full"
-                style={{ backgroundImage: "var(--gradient-edge)" }}
-                aria-hidden="true"
-              />
-
-              <div className="p-6 sm:p-9">
-                {state === "sent" ? (
+            <div className="rounded-[14px] bg-white p-6 text-navy-deep shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] sm:p-9">
+              {state === "sent" ? (
                   <div className="py-10 text-center">
                     <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald/10">
                       <CheckCircle2 className="h-7 w-7 text-emerald" aria-hidden="true" />
@@ -490,7 +493,6 @@ export default function TrialContactBand({ region }: { region?: RegionCode | nul
                     </button>
                   </form>
                 )}
-              </div>
             </div>
           </Reveal>
         </div>
