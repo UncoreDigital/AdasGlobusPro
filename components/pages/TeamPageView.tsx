@@ -100,7 +100,9 @@ export default async function TeamPageView({ region }: { region?: RegionCode | n
 
                     {leader.chartered && (
                       <p className="mt-5 text-[11.5px] font-bold uppercase tracking-[0.14em] text-accent-dark">
-                        Chartered Accountant
+                        {"credential" in leader && leader.credential
+                          ? leader.credential
+                          : "Chartered Accountant"}
                       </p>
                     )}
 

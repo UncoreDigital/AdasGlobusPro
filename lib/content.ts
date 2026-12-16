@@ -504,12 +504,13 @@ export const team = {
   */
   leadership: [
     {
-      name: "CA Smit Shah",
+      name: "CA/CPA Smit Shah",
       role: "Managing Director",
       photo: "/assets/team/smit-shah.webp",
       focus: "Tax & Compliance",
       icon: "Receipt",
       chartered: true,
+      credential: "Chartered Accountant & CPA",
       linkedin: "https://www.linkedin.com/in/casmitshahadas",
       bio: "Leads the tax and compliance practice across individual, corporate, partnership and non-profit returns, and owns the technical review standard applied to every return before it leaves the delivery centre.",
     },
@@ -524,12 +525,13 @@ export const team = {
       bio: "Leads audit support and assurance delivery, including working-paper standards, substantive testing procedures and the documentation quality that a peer reviewer will hold the file to.",
     },
     {
-      name: "CA Arpit Shah",
+      name: "CA/CPA Arpit Shah",
       role: "Managing Director",
       photo: "/assets/team/arpit-shah.webp",
       focus: "Accounting, Finance & CFO Services",
       icon: "Calculator",
       chartered: true,
+      credential: "Chartered Accountant & CPA",
       linkedin: "https://www.linkedin.com/in/ca-arpit-shah-4a94813b",
       bio: "Leads accounting, finance and CFO services, including month-end close delivery, management reporting and the outsourced-CFO work a growing client needs, along with the onboarding process that maps a firm's templates and conventions before live work begins.",
     },
