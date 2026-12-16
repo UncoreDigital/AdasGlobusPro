@@ -34,6 +34,44 @@ function sanitizePostHtml(html: string) {
   });
 }
 
+/**
+ * Question-and-answer pairs from an article's FAQ section, for FAQPage schema.
+ *
+ * Articles write their FAQ as an <h2> or <h3> heading containing "FAQ" or
+ * "Frequently asked", followed by paragraphs that open with the question in
+ * bold: <p><strong>Question?</strong> Answer.</p>. The section ends at the
+ * next <h2>. Only the visible text is used, so the schema always matches what
+ * the reader sees. Returns [] when there is no such section or fewer than two
+ * pairs, and nothing is emitted.
+ */
+function extractFaqs(html: string): { q: string; a: string }[] {
+  const text = (s: string) =>
+    s
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&#x27;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/\s+/g, " ")
+      .trim();
+  const heading = /<h([23])[^>]*>((?:(?!<\/h[23]>).)*?(?:FAQ|Frequently asked)(?:(?!<\/h[23]>).)*?)<\/h\1>/i.exec(html);
+  if (!heading) return [];
+  const rest = html.slice(heading.index + heading[0].length);
+  const end = rest.search(/<h2[\s>]/i);
+  const section = end === -1 ? rest : rest.slice(0, end);
+  const pairs: { q: string; a: string }[] = [];
+  const para = /<p[^>]*>\s*<(strong|b)>([\s\S]*?)<\/\1>([\s\S]*?)<\/p>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = para.exec(section))) {
+    const q = text(m[2]);
+    const a = text(m[3]);
+    if (q.endsWith("?") && a.length > 20) pairs.push({ q, a });
+  }
+  return pairs.length >= 2 ? pairs : [];
+}
+
 export async function getBlogPostMetadata(
   slug: string,
   region?: RegionCode | null
@@ -77,6 +115,7 @@ export default async function BlogPostPageView({
   const related = await getRelatedPosts(post);
   const clean = sanitizePostHtml(post.content);
   const postUrl = `${site.url}${localizePath(`/blog/${post.slug}`, region)}`;
+  const faqs = extractFaqs(clean);
 
   return (
     <>
@@ -205,8 +244,25 @@ export default async function BlogPostPageView({
           publisher: { "@id": `${site.url}/#organization` },
           image: post.cover_url ? [post.cover_url] : undefined,
           mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+          inLanguage: region === "ca" ? "en-CA" : "en-US",
+          articleSection: post.category || undefined,
         }}
       />
+
+      {faqs.length > 0 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            url: postUrl,
+            mainEntity: faqs.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          }}
+        />
+      )}
     </>
   );
 }
