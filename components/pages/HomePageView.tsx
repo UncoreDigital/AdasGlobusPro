@@ -2,17 +2,16 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import AccountingRoles from "@/components/sections/AccountingRoles";
 import BusySeason from "@/components/sections/BusySeason";
-import CTA from "@/components/sections/CTA";
 import CostAdvantage from "@/components/sections/CostAdvantage";
 import Coverage from "@/components/sections/Coverage";
 import FreeTrial from "@/components/sections/FreeTrial";
 import Hero from "@/components/sections/Hero";
 import Software from "@/components/sections/Software";
 import Testimonials from "@/components/sections/Testimonials";
+import TrialContactBand from "@/components/sections/TrialContactBand";
 import TrustCompliance from "@/components/sections/TrustCompliance";
 import WhyUs from "@/components/sections/WhyUs";
 import Workflow from "@/components/sections/Workflow";
-import { homeCta } from "@/lib/content";
 import { regionAlternates, schemaAreaServed, type RegionCode } from "@/lib/regions";
 import { figure, getSettings, splitFigure } from "@/lib/settings";
 import { offices, phoneForRegion, phonesByRegion, site } from "@/lib/site";
@@ -62,13 +61,7 @@ export default async function HomePageView({ region }: { region?: RegionCode | n
       <Software region={region} />
       <FreeTrial region={region} />
       <Testimonials region={region} />
-      <CTA
-        heading={homeCta.heading}
-        body={homeCta.body}
-        label={homeCta.cta.label}
-        href={homeCta.cta.href}
-        region={region}
-      />
+      <TrialContactBand region={region} />
 
       <JsonLd
         data={[

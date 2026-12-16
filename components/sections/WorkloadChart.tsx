@@ -249,3 +249,4 @@ export default function WorkloadChart({ region }: { region?: RegionCode | null }
     </figure>
   );
 }
+

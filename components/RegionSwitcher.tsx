@@ -118,7 +118,7 @@ type RegionContextValue = {
   /** Explicit `/us` or `/ca` prefix in the current URL, or null on unprefixed routes. */
   routeRegion: RegionCode | null;
   /** Switch region, persist preference, and navigate to `/us/...` or `/ca/...`. */
-  setRegion: (code: RegionCode) => void;
+  setRegion: (code: RegionCode, options?: { scroll?: boolean }) => void;
   /** Whether the visitor has discovered/used the switcher yet. */
   discovered: boolean;
   markDiscovered: () => void;
@@ -191,7 +191,7 @@ export function RegionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setRegion = useCallback(
-    (code: RegionCode) => {
+    (code: RegionCode, options?: { scroll?: boolean }) => {
       chosen.current = true;
       setClientRegion(code);
       setDetected(false);
@@ -203,7 +203,7 @@ export function RegionProvider({ children }: { children: React.ReactNode }) {
       const target = `${localizePath(stripRegionFromPath(pathname), code)}${search}`;
       const current = `${pathname}${search}`;
       if (target !== current) {
-        router.push(target);
+        router.push(target, { scroll: options?.scroll ?? true });
       }
     },
     [markDiscovered, pathname, router]
