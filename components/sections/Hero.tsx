@@ -32,8 +32,13 @@ export default function Hero({ region = null }: { region?: RegionCode | null }) 
             variants={stagger}
             className="max-w-xl"
           >
+            {/* initial={false}: the headline is the page's largest text, so it is
+                rendered visible in the server HTML instead of fading in after
+                hydration. A hidden headline delays Largest Contentful Paint on
+                slow phones (measured 16 Dec 2026). */}
             <motion.h1
               variants={fadeUp}
+              initial={false}
               className="text-[2.45rem] font-light leading-[1.06] tracking-[-0.03em] text-navy-deep sm:text-5xl lg:text-[3.75rem] xl:text-[4.15rem]"
             >
               {content.headline}{" "}
