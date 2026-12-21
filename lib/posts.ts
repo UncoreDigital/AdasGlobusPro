@@ -38,9 +38,30 @@ function publishedFilter<T extends { eq: Function; not: Function; lte: Function 
     .lte("published_at", publishedBefore());
 }
 
+/**
+ * Promotes any scheduled posts or staged updates whose `scheduled_at <= now()`.
+ * Safely no-ops if migration `0006_scheduled_posts.sql` has not been applied yet.
+ */
+export async function applyDuePostSchedules(): Promise<string[]> {
+  const supabase = createStaticClient();
+  if (!supabase) return [];
+
+  try {
+    const { data, error } = await supabase.rpc("apply_due_post_schedules");
+    if (error || !Array.isArray(data)) return [];
+    return (data as { slug?: string }[])
+      .map((row) => row.slug)
+      .filter((s): s is string => typeof s === "string" && s.length > 0);
+  } catch {
+    return [];
+  }
+}
+
 export async function getPosts(limit?: number): Promise<Post[]> {
   const supabase = createStaticClient();
   if (!supabase) return [];
+
+  await applyDuePostSchedules();
 
   let query = supabase.from("posts").select("*");
   query = publishedFilter(query).order("published_at", { ascending: false });
@@ -55,6 +76,8 @@ export async function getPost(slug: string): Promise<Post | null> {
   const supabase = createStaticClient();
   if (!supabase) return null;
 
+  await applyDuePostSchedules();
+
   const { data, error } = await publishedFilter(
     supabase.from("posts").select("*").eq("slug", slug)
   ).maybeSingle();
@@ -66,6 +89,8 @@ export async function getPost(slug: string): Promise<Post | null> {
 export async function getPostSlugs(): Promise<string[]> {
   const supabase = createStaticClient();
   if (!supabase) return [];
+
+  await applyDuePostSchedules();
 
   const { data, error } = await publishedFilter(supabase.from("posts").select("slug"));
   if (error || !data) return [];

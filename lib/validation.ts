@@ -49,4 +49,11 @@ export const postSchema = z.object({
   meta_description: z.string().trim().max(320).nullable().or(z.literal("")),
   is_featured: z.boolean().default(false),
   status: z.enum(["draft", "published"]).default("draft"),
+  published_at: z.string().datetime({ offset: true }).nullable().optional(),
+  scheduled_at: z.string().datetime({ offset: true }).nullable().optional(),
+});
+
+export const automationPostSchema = postSchema.extend({
+  id: z.string().uuid().optional(),
+  action: z.enum(["draft", "schedule", "publish"]).optional(),
 });

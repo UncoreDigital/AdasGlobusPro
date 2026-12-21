@@ -11,7 +11,7 @@ import { features, site } from "@/lib/site";
  * never drifts from them. Revalidated hourly so new articles appear without a
  * deploy.
  */
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export async function GET() {
   const u = (path: string) => `${site.url}${path}`;

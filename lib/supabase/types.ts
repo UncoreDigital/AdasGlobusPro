@@ -16,6 +16,20 @@ export type LeadStatus =
 
 export type PublishStatus = "draft" | "published";
 
+export type ScheduledPostDraft = {
+  title?: string;
+  slug?: string;
+  excerpt?: string;
+  content?: string;
+  category?: string;
+  author?: string;
+  cover_url?: string | null;
+  cover_alt?: string | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  is_featured?: boolean;
+};
+
 export type Lead = {
   id: string;
   created_at: string;
@@ -48,6 +62,9 @@ export type Post = {
   is_featured: boolean;
   status: PublishStatus;
   published_at: string | null;
+  /** Optional columns from 0006_scheduled_posts.sql for staged updates & scheduled drafts. */
+  scheduled_at?: string | null;
+  scheduled_draft?: ScheduledPostDraft | null;
 };
 
 export type SiteSetting = {
@@ -89,7 +106,12 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      apply_due_post_schedules: {
+        Args: Record<string, never>;
+        Returns: { slug: string }[];
+      };
+    };
     Enums: Record<string, never>;
   };
 };

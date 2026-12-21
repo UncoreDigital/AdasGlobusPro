@@ -11,6 +11,8 @@ import { features, site } from "@/lib/site";
  * Emits unprefixed routes plus `/us/...` and `/ca/...` localized variants with
  * `hreflang` alternates so search engines discover both country practices.
  */
+export const revalidate = 300;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 

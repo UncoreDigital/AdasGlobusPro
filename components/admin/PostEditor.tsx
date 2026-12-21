@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
+  CalendarClock,
   CheckCircle2,
   ExternalLink,
   ImagePlus,
   Loader2,
+  RotateCcw,
   Save,
   Trash2,
   X,
@@ -17,10 +19,18 @@ import {
 import Link from "next/link";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import { Button } from "@/components/ui/Button";
+import {
+  formatScheduledDateTime,
+  fromDateTimeLocalValue,
+  getEffectivePostStatus,
+  getScheduledTimestamp,
+  hasStagedUpdate,
+  toDateTimeLocalValue,
+  type EffectivePostStatus,
+} from "@/lib/post-schedule";
 import { createClient } from "@/lib/supabase/client";
-import type { Post } from "@/lib/supabase/types";
-import { slugify } from "@/lib/utils";
-import { cn } from "@/lib/utils";
+import type { Post, PublishStatus, ScheduledPostDraft } from "@/lib/supabase/types";
+import { cn, slugify } from "@/lib/utils";
 
 const CATEGORIES = [
   "Insights",
@@ -33,14 +43,6 @@ const CATEGORIES = [
 
 const BUCKET = "post-media";
 
-/**
- * Tell the public site to re-render.
- *
- * The editor writes directly to Supabase, so nothing else would. Failure is
- * deliberately non-fatal: the post is already saved, and the five-minute ISR
- * window still catches up. Surfacing "save failed" over a cache miss would be
- * a lie about what happened to the content.
- */
 async function revalidatePublicPages(slug?: string) {
   try {
     const res = await fetch("/api/revalidate", {
@@ -54,39 +56,70 @@ async function revalidatePublicPages(slug?: string) {
   }
 }
 
+function presetLocalDateTime(kind: "hour" | "tomorrow9" | "monday9"): string {
+  const d = new Date();
+  if (kind === "hour") {
+    d.setHours(d.getHours() + 1, 0, 0, 0);
+  } else if (kind === "tomorrow9") {
+    d.setDate(d.getDate() + 1);
+    d.setHours(9, 0, 0, 0);
+  } else {
+    const day = d.getDay();
+    const diff = day === 1 ? 7 : (8 - day) % 7;
+    d.setDate(d.getDate() + diff);
+    d.setHours(9, 0, 0, 0);
+  }
+  return toDateTimeLocalValue(d.toISOString());
+}
+
 /**
- * Post create/edit screen.
- *
- * The slug auto-follows the title only until the post has been published once.
- * After that it is left alone unless the admin edits it deliberately — silently
- * re-slugging a live URL breaks every inbound link to it.
+ * Post create/edit screen with draft, immediate publish, and scheduled publishing
+ * (plus staged future updates on already-published posts when migration 0006
+ * is active).
  */
 export default function PostEditor({ post }: { post: Post | null }) {
   const router = useRouter();
   const isNew = post === null;
   const fileInput = useRef<HTMLInputElement>(null);
 
+  const initialStaged = hasStagedUpdate(post);
+  const stagedDraft = initialStaged ? post?.scheduled_draft : null;
+  const initialScheduleIso = getScheduledTimestamp(post);
+
   const [form, setForm] = useState({
-    title: post?.title ?? "",
-    slug: post?.slug ?? "",
-    excerpt: post?.excerpt ?? "",
-    content: post?.content ?? "",
-    category: post?.category ?? "Insights",
-    author: post?.author ?? "ADAS Globus Pro",
-    cover_url: post?.cover_url ?? "",
-    cover_alt: post?.cover_alt ?? "",
-    meta_title: post?.meta_title ?? "",
-    meta_description: post?.meta_description ?? "",
-    is_featured: post?.is_featured ?? false,
+    title: stagedDraft?.title ?? post?.title ?? "",
+    slug: stagedDraft?.slug ?? post?.slug ?? "",
+    excerpt: stagedDraft?.excerpt ?? post?.excerpt ?? "",
+    content: stagedDraft?.content ?? post?.content ?? "",
+    category: stagedDraft?.category ?? post?.category ?? "Insights",
+    author: stagedDraft?.author ?? post?.author ?? "ADAS Globus Pro",
+    cover_url: stagedDraft?.cover_url ?? post?.cover_url ?? "",
+    cover_alt: stagedDraft?.cover_alt ?? post?.cover_alt ?? "",
+    meta_title: stagedDraft?.meta_title ?? post?.meta_title ?? "",
+    meta_description: stagedDraft?.meta_description ?? post?.meta_description ?? "",
+    is_featured: stagedDraft?.is_featured ?? post?.is_featured ?? false,
     status: post?.status ?? ("draft" as "draft" | "published"),
   });
 
+  const [publishedAt, setPublishedAt] = useState<string | null>(post?.published_at ?? null);
+  const [stagedActive, setStagedActive] = useState<boolean>(initialStaged);
+  const [scheduledLocal, setScheduledLocal] = useState<string>(
+    toDateTimeLocalValue(initialScheduleIso)
+  );
+  const [activeScheduleIso, setActiveScheduleIso] = useState<string | null>(initialScheduleIso);
+
   const [slugTouched, setSlugTouched] = useState(!isNew);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  /** Saved to the database, but the public page could not be re-rendered. */
+  const [savedNotice, setSavedNotice] = useState<string>("Saved and live");
   const [stale, setStale] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+
+  const effectiveStatus: EffectivePostStatus = getEffectivePostStatus({
+    status: form.status,
+    published_at: publishedAt,
+    scheduled_at: stagedActive ? activeScheduleIso : null,
+  });
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
@@ -128,7 +161,6 @@ export default function PostEditor({ post }: { post: Post | null }) {
     event.target.value = "";
   }
 
-  /** Passed to the editor so its image button uses the same bucket as covers. */
   const pickInlineImage = useCallback(async (): Promise<string | null> => {
     return new Promise((resolve) => {
       const input = document.createElement("input");
@@ -146,9 +178,7 @@ export default function PostEditor({ post }: { post: Post | null }) {
     });
   }, [uploadImage]);
 
-  async function save(status?: "draft" | "published") {
-    const nextStatus = status ?? form.status;
-
+  async function save(mode: "published" | "scheduled" | "draft") {
     if (!form.title.trim()) {
       setError("A title is required.");
       return;
@@ -158,11 +188,20 @@ export default function PostEditor({ post }: { post: Post | null }) {
       return;
     }
 
+    let scheduleIso: string | null = null;
+    if (mode === "scheduled") {
+      scheduleIso = fromDateTimeLocalValue(scheduledLocal);
+      if (!scheduleIso || Date.parse(scheduleIso) <= Date.now()) {
+        setError("Choose a future date and time to schedule this post.");
+        return;
+      }
+    }
+
     setState("saving");
     setError(null);
 
     const supabase = createClient();
-    const payload = {
+    const fields: Required<ScheduledPostDraft> = {
       title: form.title.trim(),
       slug: form.slug.trim(),
       excerpt: form.excerpt.trim(),
@@ -174,16 +213,62 @@ export default function PostEditor({ post }: { post: Post | null }) {
       meta_title: form.meta_title.trim() || null,
       meta_description: form.meta_description.trim() || null,
       is_featured: form.is_featured,
+    };
+
+    const supportsStagedColumns = post ? "scheduled_at" in post : false;
+
+    /* Staging a future update on an already-published post without taking it offline. */
+    if (mode === "scheduled" && effectiveStatus === "published" && post) {
+      const { error: stageError } = await supabase
+        .from("posts")
+        .update({
+          scheduled_at: scheduleIso,
+          scheduled_draft: fields,
+        })
+        .eq("id", post.id);
+
+      if (stageError) {
+        setState("error");
+        if (
+          stageError.message.includes("scheduled_draft") ||
+          stageError.message.includes("scheduled_at")
+        ) {
+          setError(
+            "Run supabase/migrations/0006_scheduled_posts.sql in the Supabase SQL Editor to schedule updates on already-published posts."
+          );
+        } else {
+          setError(stageError.message);
+        }
+        return;
+      }
+
+      setStagedActive(true);
+      setActiveScheduleIso(scheduleIso);
+      setSavedNotice(
+        `Update scheduled for ${formatScheduledDateTime(scheduleIso)}`
+      );
+      setState("saved");
+      setStale(false);
+      router.refresh();
+      setTimeout(() => setState("idle"), 3500);
+      return;
+    }
+
+    const nextStatus: PublishStatus = mode === "draft" ? "draft" : "published";
+    const nextPublishedAt =
+      mode === "scheduled"
+        ? scheduleIso
+        : mode === "published"
+          ? effectiveStatus === "published" && publishedAt
+            ? publishedAt
+            : new Date().toISOString()
+          : null;
+
+    const payload: Omit<Post, "id" | "created_at" | "updated_at"> = {
+      ...fields,
       status: nextStatus,
-      /*
-        published_at is stamped on first publish and never moved afterwards — a
-        later edit is an update, not a republication, and resetting the date
-        would reorder the blog every time a typo is fixed.
-      */
-      published_at:
-        nextStatus === "published"
-          ? (post?.published_at ?? new Date().toISOString())
-          : null,
+      published_at: nextPublishedAt,
+      ...(supportsStagedColumns ? { scheduled_at: null, scheduled_draft: null } : {}),
     };
 
     const result = isNew
@@ -200,21 +285,68 @@ export default function PostEditor({ post }: { post: Post | null }) {
       return;
     }
 
-    /*
-      Await this rather than firing and forgetting: the author's next move is to
-      open the live page and check, and losing that race is the whole complaint
-      this was written to fix.
-    */
     const fresh = await revalidatePublicPages(payload.slug);
+    set("status", nextStatus);
+    setPublishedAt(nextPublishedAt);
+    setStagedActive(false);
+    setActiveScheduleIso(mode === "scheduled" ? scheduleIso : null);
+    if (mode !== "scheduled") setScheduledLocal("");
+
+    setSavedNotice(
+      mode === "scheduled"
+        ? `Scheduled for ${formatScheduledDateTime(scheduleIso)}`
+        : mode === "draft"
+          ? "Saved as draft"
+          : "Saved and live"
+    );
     setState("saved");
     setStale(!fresh);
-    set("status", nextStatus);
     router.refresh();
 
     if (isNew) {
       router.replace(`/admin/posts/${result.data.id}`);
       return;
     }
+    setTimeout(() => setState("idle"), 3000);
+  }
+
+  async function discardStagedUpdate() {
+    if (!post || !stagedActive) return;
+    if (!confirm("Discard the scheduled update and reload the currently live version?")) return;
+
+    setState("saving");
+    setError(null);
+    const { error: clearError } = await createClient()
+      .from("posts")
+      .update({ scheduled_at: null, scheduled_draft: null })
+      .eq("id", post.id);
+
+    if (clearError) {
+      setState("error");
+      setError(clearError.message);
+      return;
+    }
+
+    setForm({
+      title: post.title,
+      slug: post.slug,
+      excerpt: post.excerpt,
+      content: post.content,
+      category: post.category,
+      author: post.author,
+      cover_url: post.cover_url ?? "",
+      cover_alt: post.cover_alt ?? "",
+      meta_title: post.meta_title ?? "",
+      meta_description: post.meta_description ?? "",
+      is_featured: post.is_featured,
+      status: post.status,
+    });
+    setStagedActive(false);
+    setActiveScheduleIso(null);
+    setScheduledLocal("");
+    setSavedNotice("Scheduled update discarded");
+    setState("saved");
+    router.refresh();
     setTimeout(() => setState("idle"), 2500);
   }
 
@@ -232,6 +364,9 @@ export default function PostEditor({ post }: { post: Post | null }) {
     router.refresh();
   }
 
+  const parsedInputIso = fromDateTimeLocalValue(scheduledLocal);
+  const hasFutureInput = Boolean(parsedInputIso && Date.parse(parsedInputIso) > Date.now());
+
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -244,9 +379,9 @@ export default function PostEditor({ post }: { post: Post | null }) {
         </Link>
 
         <div className="flex items-center gap-3">
-          {!isNew && form.status === "published" && (
+          {!isNew && effectiveStatus === "published" && (
             <a
-              href={`/blog/${form.slug}`}
+              href={`/blog/${post?.slug ?? form.slug}`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-brand hover:text-brand-light"
@@ -268,7 +403,28 @@ export default function PostEditor({ post }: { post: Post | null }) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      {stagedActive && activeScheduleIso && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-[13.5px] text-amber-950">
+          <div className="flex items-start gap-2.5">
+            <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+            <p>
+              <strong>Scheduled update pending:</strong> Your changes below will replace the live
+              article automatically on{" "}
+              <span className="font-semibold">{formatScheduledDateTime(activeScheduleIso)}</span>.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={discardStagedUpdate}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-[12.5px] font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Discard staged update
+          </button>
+        </div>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_21rem]">
         <div className="space-y-5">
           <div>
             <label htmlFor="title" className="mb-2 block text-[13px] font-semibold text-navy-deep">
@@ -314,25 +470,42 @@ export default function PostEditor({ post }: { post: Post | null }) {
         </div>
 
         <aside className="space-y-5">
-          {/* Publish box */}
+          {/* Publish & Schedule box */}
           <section className="rounded-xl border border-border bg-white p-5">
             <h2 className="text-[12px] font-bold uppercase tracking-[0.16em] text-brand">
-              Publish
+              Publish &amp; Schedule
             </h2>
 
-            <div className="mt-4 flex items-center gap-2 text-[13.5px]">
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-[13.5px]">
               <span className="text-ink-muted">Status</span>
               <span
                 className={cn(
                   "rounded-full px-2.5 py-1 text-[11.5px] font-semibold capitalize",
-                  form.status === "published"
+                  effectiveStatus === "published"
                     ? "bg-emerald/10 text-emerald"
-                    : "bg-accent/15 text-accent-dark"
+                    : effectiveStatus === "scheduled"
+                      ? "bg-amber-100 text-amber-800"
+                      : "bg-accent/15 text-accent-dark"
                 )}
               >
-                {form.status}
+                {effectiveStatus}
               </span>
+              {stagedActive && (
+                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                  Update queued
+                </span>
+              )}
             </div>
+
+            {effectiveStatus === "scheduled" && activeScheduleIso && (
+              <p className="mt-2.5 text-[12.5px] leading-snug text-amber-800">
+                Goes live automatically on{" "}
+                <strong className="font-semibold">
+                  {formatScheduledDateTime(activeScheduleIso)}
+                </strong>
+                .
+              </p>
+            )}
 
             <label className="mt-4 flex items-center gap-2.5 text-[13.5px] text-ink-muted">
               <input
@@ -344,7 +517,81 @@ export default function PostEditor({ post }: { post: Post | null }) {
               Feature this post
             </label>
 
+            {/* Schedule date/time picker */}
+            <div className="mt-5 rounded-lg border border-border bg-slate-50/80 p-3.5">
+              <label
+                htmlFor="schedule_at"
+                className="flex items-center gap-1.5 text-[12.5px] font-semibold text-navy-deep"
+              >
+                <CalendarClock className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                {effectiveStatus === "published"
+                  ? "Schedule update for"
+                  : "Schedule publish for"}
+              </label>
+              <input
+                id="schedule_at"
+                type="datetime-local"
+                value={scheduledLocal}
+                onChange={(e) => setScheduledLocal(e.target.value)}
+                className="mt-2 h-10 w-full rounded-lg border border-input bg-white px-2.5 text-[13px] text-navy-deep transition-colors focus:border-brand focus:outline-none"
+              />
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setScheduledLocal(presetLocalDateTime("hour"))}
+                  className="rounded border border-border bg-white px-2 py-1 text-[11px] font-semibold text-ink-muted transition-colors hover:border-brand/40 hover:text-navy-deep"
+                >
+                  +1 hr
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScheduledLocal(presetLocalDateTime("tomorrow9"))}
+                  className="rounded border border-border bg-white px-2 py-1 text-[11px] font-semibold text-ink-muted transition-colors hover:border-brand/40 hover:text-navy-deep"
+                >
+                  Tomorrow 9 AM
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScheduledLocal(presetLocalDateTime("monday9"))}
+                  className="rounded border border-border bg-white px-2 py-1 text-[11px] font-semibold text-ink-muted transition-colors hover:border-brand/40 hover:text-navy-deep"
+                >
+                  Next Mon
+                </button>
+                {scheduledLocal && (
+                  <button
+                    type="button"
+                    onClick={() => setScheduledLocal("")}
+                    className="rounded border border-transparent px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-destructive"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+
             <div className="mt-5 space-y-2.5">
+              {hasFutureInput && (
+                <Button
+                  onClick={() => save("scheduled")}
+                  variant="brand"
+                  className="w-full"
+                  disabled={state === "saving"}
+                >
+                  {state === "saving" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <CalendarClock className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {effectiveStatus === "published"
+                    ? stagedActive
+                      ? "Update scheduled changes"
+                      : "Schedule update"
+                    : effectiveStatus === "scheduled"
+                      ? "Update schedule"
+                      : "Schedule post"}
+                </Button>
+              )}
+
               <Button
                 onClick={() => save("published")}
                 variant="accent"
@@ -356,34 +603,30 @@ export default function PostEditor({ post }: { post: Post | null }) {
                 ) : (
                   <Save className="h-4 w-4" aria-hidden="true" />
                 )}
-                {form.status === "published" ? "Update" : "Publish"}
+                {effectiveStatus === "published" ? "Update live now" : "Publish now"}
               </Button>
+
               <Button
                 onClick={() => save("draft")}
                 variant="outline"
                 className="w-full"
                 disabled={state === "saving"}
               >
-                Save as draft
+                {effectiveStatus === "published" ? "Revert to draft" : "Save as draft"}
               </Button>
             </div>
 
-            {/*
-              "Saved" used to mean "written to the database", which is not what
-              an author is asking. They want to know the live page has changed —
-              so the message says which of the two happened.
-            */}
             {state === "saved" && !stale && (
-              <p className="mt-4 flex items-center gap-2 text-[13px] font-semibold text-emerald">
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Saved and live
+              <p className="mt-4 flex items-start gap-2 text-[13px] font-semibold text-emerald">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{savedNotice}</span>
               </p>
             )}
             {state === "saved" && stale && (
               <p className="mt-4 flex items-start gap-2 text-[12.5px] font-medium text-amber-700">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Saved. The live page could not be refreshed just now. It will
-                update itself within five minutes.
+                {savedNotice}. The live page could not be refreshed just now and will update itself
+                within five minutes.
               </p>
             )}
             {error && (
@@ -392,7 +635,7 @@ export default function PostEditor({ post }: { post: Post | null }) {
                 className="mt-4 flex items-start gap-2 rounded-lg border border-destructive/25 bg-destructive/5 p-3 text-[12.5px] text-destructive"
               >
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                {error}
+                <span>{error}</span>
               </p>
             )}
           </section>
@@ -448,7 +691,10 @@ export default function PostEditor({ post }: { post: Post | null }) {
               className="hidden"
             />
 
-            <label htmlFor="cover_alt" className="mb-2 mt-4 block text-[13px] font-semibold text-navy-deep">
+            <label
+              htmlFor="cover_alt"
+              className="mb-2 mt-4 block text-[13px] font-semibold text-navy-deep"
+            >
               Alt text
             </label>
             <input

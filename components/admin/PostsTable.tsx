@@ -2,30 +2,50 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Search, Star } from "lucide-react";
+import { CalendarClock, ExternalLink, Search, Star } from "lucide-react";
+import {
+  formatScheduledDateTime,
+  getEffectivePostStatus,
+  getScheduledTimestamp,
+  hasStagedUpdate,
+  type EffectivePostStatus,
+} from "@/lib/post-schedule";
 import type { Post } from "@/lib/supabase/types";
-import { formatDate, readingTime } from "@/lib/utils";
-import { cn } from "@/lib/utils";
+import { cn, formatDate, readingTime } from "@/lib/utils";
+
+type FilterValue = "all" | EffectivePostStatus;
 
 export default function PostsTable({ posts }: { posts: Post[] }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "published" | "draft">("all");
+  const [filter, setFilter] = useState<FilterValue>("all");
+
+  const classified = useMemo(
+    () =>
+      posts.map((post) => ({
+        post,
+        effectiveStatus: getEffectivePostStatus(post),
+        stagedUpdate: hasStagedUpdate(post),
+        scheduleIso: getScheduledTimestamp(post),
+      })),
+    [posts]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return posts.filter((post) => {
-      if (filter !== "all" && post.status !== filter) return false;
+    return classified.filter(({ post, effectiveStatus }) => {
+      if (filter !== "all" && effectiveStatus !== filter) return false;
       if (!q) return true;
       return [post.title, post.excerpt, post.category].some((field) =>
         field.toLowerCase().includes(q)
       );
     });
-  }, [posts, query, filter]);
+  }, [classified, query, filter]);
 
-  const counts = {
-    all: posts.length,
-    published: posts.filter((p) => p.status === "published").length,
-    draft: posts.filter((p) => p.status === "draft").length,
+  const counts: Record<FilterValue, number> = {
+    all: classified.length,
+    published: classified.filter((p) => p.effectiveStatus === "published").length,
+    scheduled: classified.filter((p) => p.effectiveStatus === "scheduled").length,
+    draft: classified.filter((p) => p.effectiveStatus === "draft").length,
   };
 
   return (
@@ -46,8 +66,8 @@ export default function PostsTable({ posts }: { posts: Post[] }) {
           />
         </div>
 
-        <div className="flex gap-2">
-          {(["all", "published", "draft"] as const).map((status) => (
+        <div className="flex flex-wrap gap-2">
+          {(["all", "published", "scheduled", "draft"] as const).map((status) => (
             <button
               key={status}
               type="button"
@@ -75,7 +95,7 @@ export default function PostsTable({ posts }: { posts: Post[] }) {
           </p>
         ) : (
           <ul className="divide-y divide-border">
-            {filtered.map((post) => (
+            {filtered.map(({ post, effectiveStatus, stagedUpdate, scheduleIso }) => (
               <li key={post.id}>
                 <div className="flex flex-wrap items-center gap-4 px-5 py-4 transition-colors hover:bg-slate-50 sm:px-6">
                   <Link href={`/admin/posts/${post.id}`} className="min-w-0 flex-1">
@@ -94,26 +114,42 @@ export default function PostsTable({ posts }: { posts: Post[] }) {
                       </span>
                       <span>{readingTime(post.content)} min read</span>
                       <span>
-                        {post.published_at
-                          ? formatDate(post.published_at)
-                          : `Updated ${formatDate(post.updated_at)}`}
+                        {effectiveStatus === "scheduled" && scheduleIso
+                          ? `Scheduled for ${formatScheduledDateTime(scheduleIso)}`
+                          : stagedUpdate && scheduleIso
+                            ? `Update scheduled for ${formatScheduledDateTime(scheduleIso)}`
+                            : post.published_at
+                              ? formatDate(post.published_at)
+                              : `Updated ${formatDate(post.updated_at)}`}
                       </span>
                     </p>
                   </Link>
 
                   <div className="flex shrink-0 items-center gap-3">
+                    {stagedUpdate && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                        <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                        Update scheduled
+                      </span>
+                    )}
+
                     <span
                       className={cn(
-                        "rounded-full px-2.5 py-1 text-[11.5px] font-semibold capitalize",
-                        post.status === "published"
+                        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold capitalize",
+                        effectiveStatus === "published"
                           ? "bg-emerald/10 text-emerald"
-                          : "bg-accent/15 text-accent-dark"
+                          : effectiveStatus === "scheduled"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-accent/15 text-accent-dark"
                       )}
                     >
-                      {post.status}
+                      {effectiveStatus === "scheduled" && (
+                        <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      {effectiveStatus}
                     </span>
 
-                    {post.status === "published" && (
+                    {effectiveStatus === "published" && (
                       <a
                         href={`/blog/${post.slug}`}
                         target="_blank"
