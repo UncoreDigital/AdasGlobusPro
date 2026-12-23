@@ -336,7 +336,7 @@ export const offices: Office[] = [
     role: "Delivery Centre I",
     city: "Ahmedabad, India",
     locality: "Ahmedabad",
-    address: "Shilp Epitome, 1301/1302, Rajpath Rangoli Rd, Bodakdev, Ahmedabad, Gujarat 380059",
+    address: "1301/1302, Shilp Epitome, Rajpath Rangoli Rd, Bodakdev, Ahmedabad, Gujarat 380059",
     timezone: "Asia/Kolkata",
     tzLabel: "IST",
     primary: false,
