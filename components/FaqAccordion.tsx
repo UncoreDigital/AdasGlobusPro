@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -75,27 +75,25 @@ export default function FaqAccordion({
               </button>
             </h3>
 
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  key="panel"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.28, ease: EASE }}
-                  className="overflow-hidden"
-                >
-                  <div
-                    id={`${baseId}-panel-${i}`}
-                    role="region"
-                    aria-labelledby={`${baseId}-trigger-${i}`}
-                    className="px-6 pb-6 pr-14 text-[14.5px] leading-[1.75] text-ink-muted"
-                  >
-                    {item.a}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <motion.div
+              initial={false}
+              animate={isOpen ? "open" : "closed"}
+              variants={{
+                open: { height: "auto", opacity: 1, visibility: "visible" },
+                closed: { height: 0, opacity: 0, transitionEnd: { visibility: "hidden" } },
+              }}
+              transition={{ duration: 0.28, ease: EASE }}
+              className="overflow-hidden"
+            >
+              <div
+                id={`${baseId}-panel-${i}`}
+                role="region"
+                aria-labelledby={`${baseId}-trigger-${i}`}
+                className="px-6 pb-6 pr-14 text-[14.5px] leading-[1.75] text-ink-muted"
+              >
+                {item.a}
+              </div>
+            </motion.div>
           </div>
         );
       })}
